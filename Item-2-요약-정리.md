@@ -95,21 +95,21 @@
     * initializer_list란 결국 임의의 타입의 임시 배열을 접근가능하게 하는 프록시 오브젝트.
     * STL의 기본 컨테이너를 포함한 모든 클래스에서 사용가능
     * 특정 시점에서 자동 생성
-      * braced-init-list가 리스트형 초기화에 사용되는 경우
+      * braced-init-list가 리스트형 초기화에 사용되는 경우  
         ```c++        
-        vector<int> v1{ 1, 2, 3, 4, 5 }; 
-        //std::vector<int> v1(std::initializer_list<int>);
+        vector<int> v1{ 1, 2, 3, 4, 5 };   
+        //std::vector<int> v1(std::initializer_list<int>);  
         ```
-      * braced-init-list가 auto 변수에 바인딩 되는 경우
+      * braced-init-list가 auto 변수에 바인딩 되는 경우  
         ```c++
-        auto al = { 10, 11, 12 };
-        //std::initializer_list<int> al;
+        auto al = { 10, 11, 12 };  
+        //std::initializer_list<int> al;  
         ```
   * Uniform Initialization
     * 기존의 C++에서 초기화 방식이 각 타입마다 제각각
     * Initializer_list를 활용하여 모든 오브젝트 타입에 대해 동일한 방식(brace-init-list)으로 초기화가 가능하다.
     * Uniform Initialization은 초기화 개량형을 통일하자는 Movement의 일종(?)
-    * 구조체, 클래스, primitive, stl 컨테이너 등 모든 타입을 brace-init-list로 초기화
+    * 구조체, 클래스, primitive, stl 컨테이너 등 모든 타입을 brace-init-list로 초기화  
       ```c++
       struct AltStruct
       {
@@ -144,37 +144,34 @@
     * 이유는?
     * Scott Meyers : "You might wonder why auto type deduction has a special rule for braced initializers, but template type deduction does not. I wonder this myself. Alas, I have not been able to find a convincing explanation."
     * 문제는 템플릿에 brace-init-list로 타입 추론을 하려하면, 에러가 발생한다는 것!
-      ```c++
-      auto x = {11, 23, 9}; //x's type is std::initialize_list<int>
- 
-      template<class T>
-      void f(T param);
- 
-      f({11, 23, 9}); //error!
-      ```
+    ```c++
+    auto x = {11, 23, 9}; //x's type is std::initialize_list<int>
+
+    template<class T>
+    void f(T param);
+  
+    f({11, 23, 9}); //error!
+    ```
 
   * 이 차이점을 주의해야 하는 경우
     * Uniform Initialization을 auto에 적용시키려고 한 경우
-      -> 원하는 구조체, 클래스, 타입 대신 무조건 std::initializer_list<T>로 타입 추론 될 것이다.
+      - 원하는 구조체, 클래스, 타입 대신 무조건 std::initializer_list<T>로 타입 추론 될 것이다.
     * Uniform Initialization을 템플릿에 적용시키려고 한 경우
-      -> 에러 발생
+      - 에러 발생
     * C++14 에서
-auto 리턴 함수의 경우
-이때 사용하는 auto의 추론방식은 template과 완전히 같다.
-때문에 brace-init-list를 사용하면 에러가 발생한다.
-
-auto createInitList()
-{
-    return {1, 2, 3}; //error
-}
-cs
-람다의 패러미터로 auto를 사용하는 경우
-이 auto역시 template과 같은 방식으로 추론
-때문에 brace-init-list를 사용하면 에러가 발생한다.
-
-1
-2
-auto resetV = [&v](const auto& newValue){ v = newValue;};
-resetV({1, 2, 3}); //error
-Colored by Color Scripter
-cs
+      * auto 리턴 함수의 경우
+        * 이때 사용하는 auto의 추론방식은 template과 완전히 같다.
+        * 때문에 brace-init-list를 사용하면 에러가 발생한다.
+        ```c++
+        auto createInitList()
+        {
+           return {1, 2, 3}; //error
+        }
+        ```
+      * 람다의 패러미터로 auto를 사용하는 경우
+        * 이 auto역시 template과 같은 방식으로 추론
+        * 때문에 brace-init-list를 사용하면 에러가 발생한다.
+        ```c++
+        auto resetV = [&v](const auto& newValue){ v = newValue;};
+        resetV({1, 2, 3}); //error
+        ```
