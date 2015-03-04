@@ -146,14 +146,14 @@
     * 이유는?
     * Scott Meyers : "You might wonder why auto type deduction has a special rule for braced initializers, but template type deduction does not. I wonder this myself. Alas, I have not been able to find a convincing explanation."
     * 문제는 템플릿에 brace-init-list로 타입 추론을 하려하면, 에러가 발생한다는 것!
-    ```c++
-    auto x = {11, 23, 9}; //x's type is std::initialize_list<int>
+      ```c++
+      auto x = {11, 23, 9}; //x's type is std::initialize_list<int>
 
-    template<class T>
-    void f(T param);
+      template<class T>
+      void f(T param);
   
-    f({11, 23, 9}); //error!
-    ```
+      f({11, 23, 9}); //error!
+      ```
 
   * 이 차이점을 주의해야 하는 경우
     * Uniform Initialization을 auto에 적용시키려고 한 경우
@@ -164,16 +164,16 @@
       * auto 리턴 함수의 경우
         * 이때 사용하는 auto의 추론방식은 template과 완전히 같다.
         * 때문에 brace-init-list를 사용하면 에러가 발생한다.
-        ```c++
-        auto createInitList()
-        {
-           return {1, 2, 3}; //error
-        }
-        ```
+          ```c++
+          auto createInitList()
+          {
+             return {1, 2, 3}; //error
+          }
+          ```
       * 람다의 패러미터로 auto를 사용하는 경우
         * 이 auto역시 template과 같은 방식으로 추론
         * 때문에 brace-init-list를 사용하면 에러가 발생한다.
-        ```c++
-        auto resetV = [&v](const auto& newValue){ v = newValue;};
-        resetV({1, 2, 3}); //error
-        ```
+          ```c++
+          auto resetV = [&v](const auto& newValue){ v = newValue;};
+          resetV({1, 2, 3}); //error
+          ```
