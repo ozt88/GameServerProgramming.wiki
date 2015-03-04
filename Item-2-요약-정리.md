@@ -97,12 +97,14 @@
     * 특정 시점에서 자동 생성
       * braced-init-list가 리스트형 초기화에 사용되는 경우  
         ```c++        
-        vector<int> v1{ 1, 2, 3, 4, 5 };   
+        vector<int> v1{ 1, 2, 3, 4, 5 }; 
+  
         //std::vector<int> v1(std::initializer_list<int>);  
         ```
       * braced-init-list가 auto 변수에 바인딩 되는 경우  
         ```c++
         auto al = { 10, 11, 12 };  
+
         //std::initializer_list<int> al;  
         ```
   * Uniform Initialization
