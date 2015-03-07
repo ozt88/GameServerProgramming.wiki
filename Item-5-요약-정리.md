@@ -1,4 +1,4 @@
-#Item 5 명시적 타입 선언보다 오토가 더 좋다.
+#Item 5 explicit type <<< auto
 
 ###auto의 기본 활용
 
