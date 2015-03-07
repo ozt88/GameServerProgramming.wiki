@@ -30,7 +30,7 @@ C++14의 경우 람다의 매개 변수 타입에 auto를 사용할 수 있다.
 ### +@ std::function?
 일반화된 함수 포인터 템플릿.  
 함수 포인터와 다르게 모든 callable object들(함수객체, 람다, std::bind...)을 가리킬 수 있다.  
-함수 signature에 따른 템플릿으로 동작한다. [detail](https://github.com/jwvg0425/ProjectArthas/wiki/%ED%95%A8%EC%88%98-%ED%8F%AC%EC%9D%B8%ED%84%B0-%EA%B0%9C%EB%85%90%EB%B6%80%ED%84%B0-std::function%EA%B9%8C%EC%A7%80)
+함수 signature에 따른 템플릿으로 동작한다. [detail](https://github.com/jwvg0425/ProjectArthas/wiki/%ED%95%A8%EC%88%98-%ED%8F%AC%EC%9D%B8%ED%84%B0-%EA%B0%9C%EB%85%90%EB%B6%80%ED%84%B0-std::function%EA%B9%8C%EC%A7%80)    
 위의 예제 derefUPLess 람다 함수의 경우  
 ```c++
    bool(const std::unique_ptr<Widget>&,
