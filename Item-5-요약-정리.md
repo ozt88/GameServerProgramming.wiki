@@ -43,9 +43,26 @@ C++14의 경우 람다의 매개 변수 타입에 auto를 사용할 수 있다.
 ```
 
 ### +@ Closure?
+책에서 함수를 가리킬때 계속되서 언급되는 개념
 * [wiki](http://en.wikipedia.org/wiki/Closure_(computer_programming))
 * [blog](http://devsw.tistory.com/188)
-
-
+1줄 요약하자면 상태를 갖고 있는 함수 객체, capture를 포함한 람다도 일종의 closure
+```c++
+void Closure()
+{
+  int state = 5;
+  
+  // state 값을 pass by value로 capture 하였다.
+  // 람다식을 auto f 변수에 대입하였다.
+  auto f = [state](int param)
+  {
+    auto result = state + param;
+    std::cout << result << std::endl;
+  };
+  // f는 closure
+  // 람다식 실행.
+  f(10);
+}
+```
 ### auto 와 std::function의 차이점
 
