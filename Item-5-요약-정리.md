@@ -43,6 +43,8 @@ C++14의 경우 람다의 매개 변수 타입에 auto를 사용할 수 있다.
 ```
 
 ### +@ Closure?
+* [wiki](http://en.wikipedia.org/wiki/Closure_(computer_programming))
+* [blog](http://devsw.tistory.com/188)
 
 
 ### auto 와 std::function의 차이점
