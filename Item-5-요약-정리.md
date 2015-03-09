@@ -43,7 +43,8 @@ C++14의 경우 람다의 매개 변수 타입에 auto를 사용할 수 있다.
 ```
 
 ### +@ Closure?
-책에서 함수를 가리킬때 계속되서 언급되는 개념. [wiki](http://en.wikipedia.org/wiki/Closure_computer_programming) [blog](http://devsw.tistory.com/188)  
+책에서 함수를 가리킬때 계속되서 언급되는 개념.  
+Link : [wiki](http://en.wikipedia.org/wiki/Closure_computer_programming), [blog](http://devsw.tistory.com/188)  
 1줄 요약하자면 상태를 갖고 있는 함수 객체, capture를 포함한 람다도 일종의 closure
 ```c++
 void Closure()
