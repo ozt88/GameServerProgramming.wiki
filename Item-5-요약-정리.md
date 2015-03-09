@@ -42,5 +42,8 @@ C++14의 경우 람다의 매개 변수 타입에 auto를 사용할 수 있다.
                       const std::unique_ptr<Widget>&)> derefUPLess //템플릿 선언
 ```
 
+### +@ Closure?
+
+
 ### auto 와 std::function의 차이점
 
