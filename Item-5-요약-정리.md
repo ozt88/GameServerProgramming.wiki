@@ -94,7 +94,7 @@ void Closure()
 ```c++
    std::unordered_map<std::string, int> m;
    …
-   for (const std::pair<std::string, int>& p : m)
+   for (std::pair<std::string, int>& p : m)
    {
    … // do something with p
    }
