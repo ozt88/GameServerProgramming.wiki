@@ -1,6 +1,7 @@
 #Item 6 : auto의 추론이 원하는 것과 다른 경우를 조심해라
 
 ### 특수한 벡터 ```std::vector<bool>```  
+
 ```std::vector<T>```는 확장가능한 배열 템플릿 클래스로   
 임의의 타입 T에 대한 연속적인 배열을 만들어준다.  
 그런데 T가 bool 인 경우 메모리 낭비를 막기 위하여   
@@ -14,7 +15,7 @@
 이 해결을 위해 마치 bool&처럼 작동하는 프록시 오브젝트  
 ```std::vector<bool>::reference```가 사용된다.    
 
-### auto로 ```std::vector<bool>::reference```를 받았을 때의 문제
+### ```std::vector<bool>::reference```의 동작
 
 ```c++
    //예제 코드
@@ -48,3 +49,7 @@ temp[5]가 리턴하는 ``std::vector<bool>::reference``는
 ``highPriority2``가 갖는 포인터가 댕글링 상태가 된다.  
 따라서 ``processWidget(w, highPriority2);``함수 호출의 결과가 undefined behavior가 된다.
 
+### Proxy Class
+프록시 오브젝트(클래스)란 다른 타입의 동작을 emulate하거나 보강하는데 사용되는 우렁각시.
+실제 유저가 사용하기 편하게 만들어주지만, 눈에 잘 띄지 않음.
+위의 std::vector<bool>::reference나 스마트 포인터등이 프록시 클래스에 해당
