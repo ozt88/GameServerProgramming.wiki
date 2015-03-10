@@ -1,7 +1,6 @@
 #Item 6 : auto에서 조심해야할 것들
 
 ### 특수한 벡터 ```std::vector<bool>```  
-
 ```std::vector<T>```는 확장가능한 배열 템플릿 클래스로   
 임의의 타입 T에 대한 연속적인 배열을 만들어준다.  
 그런데 T가 bool 인 경우 메모리 낭비를 막기 위하여   
@@ -16,7 +15,6 @@
 ```std::vector<bool>::reference```가 사용된다.    
 
 ### ```std::vector<bool>::reference```의 동작
-
 ```c++
    //예제 코드
    std::vector<bool> features(const Widget& w); //std::vector<bool>을 리턴하는 함수
@@ -50,11 +48,26 @@ temp[5]가 리턴하는 ``std::vector<bool>::reference``는
 따라서 ``processWidget(w, highPriority2);``함수 호출의 결과가 undefined behavior가 된다.
 
 ### Proxy Class
-프록시 오브젝트(클래스)란?   
+
+* 프록시 오브젝트(클래스)란?   
+
 다른 타입의 동작을 흉내내거나 보강하는데 사용되는 우렁각시(유틸리티).  
 라이브러리의 유저(프로그래머)가 사용하기 편하게 만들어준다.  
 위의 std::vector<bool>::reference나 STL의 스마트 포인터등이 이에 속한다.  
 std::shared_ptr등의 눈에 보이는 형태의 프록시 오브젝트가 있지만,  
 대부분 유저가 그 존재를 몰라도 잘 동작할 수 있게 하는 경우가 많다.
+ex: std::vector<bool>, std::bitset, std::bitset::reference  
+
+Matrix sum의 예시 블라블라
+
+* 눈에 보이지 않는 형태의 프록시 오브젝트는 auto랑 안맞는다.
+
+invisible한 프록시는 한 명령문 내에서 동작하고 사라지는 형태로 설계되어 있다.  
+이런 프록시 오브젝트를 auto를 사용하여 따로 저장하는 것은 처음 설계의 규칙을 위반하는 것.  
+위의 std::vector<bool>::reference의 undefined behavior 문제가 그 예시가 된다.
+
+
+
+
 
   
