@@ -5,7 +5,7 @@
 * [item 3]()
 * [item 4]()
 * [item 5](https://github.com/ozt88/GameServerProgramming/wiki/Item-5-%EC%9A%94%EC%95%BD-%EC%A0%95%EB%A6%AC)
-* [item 6]()
+* [item 6](https://github.com/ozt88/GameServerProgramming/wiki/item-6-%EC%9A%94%EC%95%BD-%EC%A0%95%EB%A6%AC)
 
 # 수업 요약 정리
 
