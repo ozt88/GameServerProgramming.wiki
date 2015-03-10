@@ -56,7 +56,7 @@ temp[5]가 리턴하는 ``std::vector<bool>::reference``는
 위의 std::vector<bool>::reference나 STL의 스마트 포인터등이 이에 속한다.  
 std::shared_ptr등의 눈에 보이는 형태의 프록시 오브젝트가 있지만,  
 대부분 유저가 그 존재를 몰라도 잘 동작할 수 있게 하는 경우가 많다.  
-ex: std::vector<bool>, std::bitset, std::bitset::reference  
+ex: ``std::vector<bool>::reference``, ``std::bitset``, ``std::bitset::reference``  
 
 * 눈에 보이지 않는 형태의 프록시 오브젝트는 auto랑 안맞는다.  
 
