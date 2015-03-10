@@ -40,7 +40,8 @@ std::vector<bool>::reference는 참조되는 비트의 주소에 offset값을 �
 
 features(w)에서 리턴되는 임시 ``std::vector<bool>``를 temp라고 하자.  
 temp가 가지고 있는 연속된 비트의 첫 주소를 0x0001이라 하면,  
-temp[5]가 리턴하는 ``std::vector<bool>::reference``는 0x0005를 가르키는 포인터를 가지게 된다.  
+temp[5]가 리턴하는 ``std::vector<bool>::reference``는  
+0x0005를 가르키는 포인터를 가지게 된다.  
 
 문제는 features(w)가 리턴한 temp가 rvalue라는 점이다.  
 대입 연산 이후에 temp는 파괴되기 때문에,  
