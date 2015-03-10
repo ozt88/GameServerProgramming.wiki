@@ -63,7 +63,7 @@ ex: ``std::vector<bool>::reference``, ``std::bitset``, ``std::bitset::reference`
 invisible한 프록시는 한 명령문 내에서 동작하고 사라지는 형태로 설계되어 있다.      
 이런 프록시 오브젝트를 auto를 사용하여 따로 저장하는 것은     
 처음 설계의 규칙을 위반하는 것으로 문제를 일으키기 쉽다.    
-위의 std::vector<bool>::reference의 undefined behavior 문제가 그 예시가 된다.     
+위의 ``std::vector<bool>::reference``의 undefined behavior 문제가 그 예시가 된다.     
 ```c++
    auto var = invisible proxy class type temp; //이런 소리를 안나게 하라!
 ```
