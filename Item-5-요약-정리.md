@@ -66,9 +66,9 @@ void Closure()
 ```
 ### auto 와 std::function의 차이점
 * 변수가 차지하는 메모리 용량  
-  std::function은 모든 종류의 함수 객체를 담을 수 있는 템플릿.   
+  ``std::function``은 모든 종류의 함수 객체를 담을 수 있는 템플릿.   
   모든 함수 객체를 가르킬 수 있어야하기 때문에, 모든 함수형 객체에게 필요한 메모리 공간을 마련해 둔다.
-  따라서 std::function템플릿 클래스는 구체적인 함수의 클로저(타입)보다 더 많은 메모리를 소비한다.  
+  따라서 ``std::function``템플릿 클래스는 구체적인 함수의 클로저(타입)보다 더 많은 메모리를 소비한다.  
   
 * 함수 호출 수행시간
   여러 함수 객체의 호출 방식이 서로 다르기 때문에 std::function 템플릿 클래스인 함수객체를 호출하는 시간이  
@@ -99,9 +99,9 @@ void Closure()
    … // do something with p
    }
 ```
-std::unordered_map의 key는 항상 const이다.  
-따라서 템플릿 인자로 std::string, int를 넣는다 해도   
-실제 만들어지는 pair의 형태는 std::pair<const std::string, int>가 된다.    
+``std::unordered_map``의 key는 항상 const이다.  
+따라서 템플릿 인자로 ``std::string, int``를 넣는다 해도   
+실제 만들어지는 pair의 형태는 ``std::pair<const std::string, int>``가 된다.    
 이 부분이 직관적으로 기대하기 어렵기 때문에 자주 실수하기 쉽다.    
 실제로 위처럼 사용하면, m의 이터레이터의 내용물과 p의 타입이 다르므로  
 p는 복사된 임시 값으로 실제 m의 원소들과 관계없이 처리된다.  
