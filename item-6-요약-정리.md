@@ -55,16 +55,48 @@ temp[5]가 리턴하는 ``std::vector<bool>::reference``는
 라이브러리의 유저(프로그래머)가 사용하기 편하게 만들어준다.  
 위의 std::vector<bool>::reference나 STL의 스마트 포인터등이 이에 속한다.  
 std::shared_ptr등의 눈에 보이는 형태의 프록시 오브젝트가 있지만,  
-대부분 유저가 그 존재를 몰라도 잘 동작할 수 있게 하는 경우가 많다.
+대부분 유저가 그 존재를 몰라도 잘 동작할 수 있게 하는 경우가 많다.  
 ex: std::vector<bool>, std::bitset, std::bitset::reference  
 
 Matrix sum의 예시 블라블라
 
-* 눈에 보이지 않는 형태의 프록시 오브젝트는 auto랑 안맞는다.
+* 눈에 보이지 않는 형태의 프록시 오브젝트는 auto랑 안맞는다.  
 
-invisible한 프록시는 한 명령문 내에서 동작하고 사라지는 형태로 설계되어 있다.  
-이런 프록시 오브젝트를 auto를 사용하여 따로 저장하는 것은 처음 설계의 규칙을 위반하는 것.  
-위의 std::vector<bool>::reference의 undefined behavior 문제가 그 예시가 된다.
+invisible한 프록시는 한 명령문 내에서 동작하고 사라지는 형태로 설계되어 있다.      
+이런 프록시 오브젝트를 auto를 사용하여 따로 저장하는 것은     
+처음 설계의 규칙을 위반하는 것으로 문제를 일으키기 쉽다.    
+위의 std::vector<bool>::reference의 undefined behavior 문제가 그 예시가 된다.     
+```c++
+   auto var = invisible proxy class type temp; //이런 소리를 안나게 하라!
+```
+
+* "invisible" 프록시 오브젝트를 알아보는법  
+
+API의 리턴값이 눈에 보이지 않는 프록시 오브젝트인지 아닌지를 알아야 auto를 잘 쓸 수 있다.    
+기본적으로 라이브러리의 문서에 프록시 오브젝트들을 명시하는 경우가 많이 있다.    
+문서에서 설명이 잘 안되어 있다면, 헤더파일을 보면 된다.    
+ 
+```c++
+namespace std 
+{ 
+   template <class Allocator>
+   class vector<bool, Allocator> //std::vector<bool>의 헤더 부분
+   {
+   public:
+      …
+      class reference { … };
+      reference operator[](size_type n);
+      …
+   };
+}
+```
+원래 ```std::vector<T>[]```가 T&를 리턴하는데,     
+위 예제의 경우는 새로운 클래스인 reference를 리턴하고 있다.    
+이런 이상한(unconventional) 경우가 프록시 오브젝트가 사용되고 있다는 것을 말해준다.  
+사용하는 라이브러리의 인터페이스를 주의깊게 보면,    
+어디에 프록시 오브젝트가 쓰이는지 알 수 있다.  
+
+
 
 
 
