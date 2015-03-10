@@ -20,9 +20,10 @@
 일반적인 벡터 ```std::vector<T>```의 ```operator[]```의 리턴 형식은 ```T&```이다.  
 그러나 C++ 에서 하나의 비트에 대한 참조가 불가능하기 때문에   
 일반적인 방법으로는 배열의 원소에 접근하는 것이 어렵다.    
-이 해결을 위해 일종의 프록시 오브젝트인 ```std::vector<bool>::reference```가 사용된다.    
-따라서 ```std::vector<bool>::reference```는 실제로 ```bool&```가 할 수 있는 동작을 가능하게 한다.    
- 
+이 해결을 위해 마치 bool&의 동작처럼 작동하는 프록시 오브젝트  
+```std::vector<bool>::reference```가 사용된다.    
+
+
 * bool에 대한 암묵적 형변환
 ```c++
    bool highPriority = features(w)[5];
