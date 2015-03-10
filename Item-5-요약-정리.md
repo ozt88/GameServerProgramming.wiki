@@ -1,4 +1,4 @@
-#Item 5 auto는 우월하다.
+#Item 5 : auto는 우월하다.
 
 ###auto의 개나소나 알 수 있는 장점
 
