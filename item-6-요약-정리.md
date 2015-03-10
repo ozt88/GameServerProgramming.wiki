@@ -72,10 +72,10 @@ invisible한 프록시는 한 명령문 내에서 동작하고 사라지는 형�
 
 * "invisible" 프록시 오브젝트를 알아보는법  
 
-API의 리턴값이 눈에 보이지 않는 프록시 오브젝트인지 아닌지를 알아야 auto를 잘 쓸 수 있다.    
+위에서 설명했듯이, auto를 제대로 쓰려면   
+API의 리턴값이 눈에 보이지 않는 프록시 오브젝트인지 아닌지를 알아야 한다.  
 기본적으로 라이브러리의 문서에 프록시 오브젝트들을 명시하는 경우가 많이 있다.    
 문서에서 설명이 잘 안되어 있다면, 헤더파일을 보면 된다.    
- 
 ```c++
 namespace std 
 { 
@@ -96,7 +96,16 @@ namespace std
 사용하는 라이브러리의 인터페이스를 주의깊게 보면,    
 어디에 프록시 오브젝트가 쓰이는지 알 수 있다.  
 
+### invisible proxy와 auto 같이 쓰는 법
 
+이럴때 auto를 아예 안쓰는 것보다 좋은 방법이 있다.    
+auto가 원하는 타입을 제대로 추론을 못한다면,  
+추론할 수 있게 프록시를 형변환 해주면된다.  
+```c++
+   auto highPriority = static_cast<bool>(features(w)[5]);
+```
+위와 같이 auto를 사용하면, features(w)[5]에서 ```std::vector<bool>::reference```가 리턴되고  
+``static_cast``에 의해 reference가 bool로 형변환된 이후에 auto의 타입 추론이 동작한다.  
 
 
 
