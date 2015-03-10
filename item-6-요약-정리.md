@@ -35,7 +35,7 @@
 
 ``highPriority2``역시 ``features(w)[5]``에 의해 초기화된다.  
 하지만 auto이므로 바로 ``std::vector<bool>::reference``로 타입 추론한다.  
-std::vector<bool>::reference는 참조되는 비트의 주소에 offset값을 더한 주소를 가르킨다.  
+``std::vector<bool>::reference``는 참조되는 비트의 주소에 offset값을 더한 주소를 가르킨다.  
 
 features(w)에서 리턴되는 임시 ``std::vector<bool>``를 temp라고 하자.  
 temp가 가지고 있는 연속된 비트의 첫 주소를 0x0001이라 하면,  
