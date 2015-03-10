@@ -1,4 +1,4 @@
-#Item 6 : auto의 추론이 원하는 것과 다른 경우를 조심해라
+#Item 6 : auto에서 조심해야할 것들
 
 ### 특수한 벡터 ```std::vector<bool>```  
 
