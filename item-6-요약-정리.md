@@ -50,6 +50,11 @@ temp[5]가 리턴하는 ``std::vector<bool>::reference``는
 따라서 ``processWidget(w, highPriority2);``함수 호출의 결과가 undefined behavior가 된다.
 
 ### Proxy Class
-프록시 오브젝트(클래스)란 다른 타입의 동작을 emulate하거나 보강하는데 사용되는 우렁각시.
-실제 유저가 사용하기 편하게 만들어주지만, 눈에 잘 띄지 않음.
-위의 std::vector<bool>::reference나 스마트 포인터등이 프록시 클래스에 해당
+프록시 오브젝트(클래스)란?   
+다른 타입의 동작을 흉내내거나 보강하는데 사용되는 우렁각시(유틸리티).  
+라이브러리의 유저(프로그래머)가 사용하기 편하게 만들어준다.  
+위의 std::vector<bool>::reference나 STL의 스마트 포인터등이 이에 속한다.  
+std::shared_ptr등의 눈에 보이는 형태의 프록시 오브젝트가 있지만,  
+대부분 유저가 그 존재를 몰라도 잘 동작할 수 있게 하는 경우가 많다.
+
+  
