@@ -1,4 +1,4 @@
-#Item 6 : auto에서 조심해야할 것들
+#Item 6 : auto가 안되면 명타초를 쓰자.
 
 ### 특수한 벡터 ```std::vector<bool>```  
 ```std::vector<T>```는 확장가능한 배열 템플릿 클래스로   
@@ -58,8 +58,6 @@ std::shared_ptr등의 눈에 보이는 형태의 프록시 오브젝트가 있�
 대부분 유저가 그 존재를 몰라도 잘 동작할 수 있게 하는 경우가 많다.  
 ex: std::vector<bool>, std::bitset, std::bitset::reference  
 
-Matrix sum의 예시 블라블라
-
 * 눈에 보이지 않는 형태의 프록시 오브젝트는 auto랑 안맞는다.  
 
 invisible한 프록시는 한 명령문 내에서 동작하고 사라지는 형태로 설계되어 있다.      
@@ -96,18 +94,23 @@ namespace std
 사용하는 라이브러리의 인터페이스를 주의깊게 보면,    
 어디에 프록시 오브젝트가 쓰이는지 알 수 있다.  
 
-### invisible proxy와 auto 같이 쓰는 법
+### invisible proxy와 auto 같이 쓰는 법 - 명타초
 
 이럴때 auto를 아예 안쓰는 것보다 좋은 방법이 있다.    
 auto가 원하는 타입을 제대로 추론을 못한다면,  
 추론할 수 있게 프록시를 형변환 해주면된다.  
+이걸 명시적 타입 초기화(명타초)라고 한다.
 ```c++
    auto highPriority = static_cast<bool>(features(w)[5]);
 ```
 위와 같이 auto를 사용하면, features(w)[5]에서 ```std::vector<bool>::reference```가 리턴되고  
-``static_cast``에 의해 reference가 bool로 형변환된 이후에 auto의 타입 추론이 동작한다.  
+``static_cast``에 의해 비트의 5번째 값을 bool로 형변환시킨다.  
+그 후 auto의 타입 추론이 동작하여 highPriority는 bool로 값을 복사하고 저장된다.  
+이러면 undefined behavior가 생길 여지가 없다. 해피 엔딩.
 
-
+### Things To Remember
+* invisible proxy타입을 auto로 추론하면 초기화하기 적절하지 않은 타입이 나올 수 있다.
+* 명시적 타입 초기화 방식은 auto를 원하는 타입으로 추론하는 것을 강제한다.
 
 
 
