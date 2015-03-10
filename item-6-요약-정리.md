@@ -14,8 +14,8 @@
 이 해결을 위해 마치 bool&처럼 작동하는 프록시 오브젝트  
 ```std::vector<bool>::reference```가 사용된다.    
 
-### bool&처럼 작동하는 ```std::vector<bool>::reference```
-* bool에 대한 암묵적 형변환
+### auto로 ```std::vector<bool>::reference```를 받았을 때의 문제
+
 ```c++
    //예제 코드
    std::vector<bool> features(const Widget& w); //std::vector<bool>을 리턴하는 함수
@@ -24,8 +24,26 @@
    bool highPriority1 = features(w)[5]; //bool을 활용하는 경우
    auto highPriority2 = features(w)[5]; //auto를 활용하는 경우
    ...
+   processWidget(w, highPriority1);     //함수에 적용
+   processWidget(w, highPriority2);  
 ```
+
 ``highPriority1``은 ``features(w)[5]``에 의해 초기화 된다.  
 먼저 ``std::vector<bool>``타입인 ``features(w)``의``operator[]``가 호출되고  
-``std::vector<bool>::reference``를 리턴한다. 그리고 ``bool highPriority1`` 를 초기화 하기위하여
-``features(w)``의 5번째 비트에 해당되는 값이 bool로 형변환된다.  
+``std::vector<bool>::reference``를 리턴하고 이는 ``bool``타입 변수를 초기화 하기위하여  
+``features(w)``의 5번째 비트에 해당되는 값이 bool로 형변환되어 저장된다.  
+이런 과정을 거친 highPriority1는 잘 저장된 bool 변수로 아래 함수에서도 잘 동작한다.
+
+``highPriority2``역시 ``features(w)[5]``에 의해 초기화된다.  
+하지만 auto이므로 바로 ``std::vector<bool>::reference``로 타입 추론한다.  
+std::vector<bool>::reference는 참조되는 비트의 주소에 offset값을 더한 주소를 가르킨다.  
+
+features(w)에서 리턴되는 임시 ``std::vector<bool>``를 temp라고 하자.  
+temp가 가지고 있는 연속된 비트의 첫 주소를 0x0001이라 하면,  
+temp[5]가 리턴하는 ``std::vector<bool>::reference``는 0x0005를 가르키는 포인터를 가지게 된다.  
+
+문제는 features(w)가 리턴한 temp가 rvalue라는 점이다.  
+대입 연산 이후에 temp는 파괴되기 때문에,  
+``highPriority2``가 갖는 포인터가 댕글링 상태가 된다.  
+따라서 ``processWidget(w, highPriority2);``함수 호출의 결과가 undefined behavior가 된다.
+
