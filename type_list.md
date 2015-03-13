@@ -14,7 +14,7 @@ struct typelist
    Tail  m_T1;
 }
 
-class NullType{}; //빈 타입
+class NullType{}; //빈 타입 (NIL)
 
 template <typename T0>        //재귀의 종료케이스를 템플릿 특수화로 처리한다.
 struct typelist<T0, NullType>
