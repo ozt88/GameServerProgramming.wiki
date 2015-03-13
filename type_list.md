@@ -4,7 +4,7 @@
 재귀적 리스트의 일반적 형태 head와 tail로 구성된다.  
 
 ```c++
-template <typename T0, typename U1>
+template <typename T0, typename U1>  //기본형
 struct typelist
 {
    using Head = T0;  // == typename T0 Head;
