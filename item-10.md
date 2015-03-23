@@ -56,14 +56,16 @@ if(static_cast<double>(c) < 14.5){
 정확하게 말하면 안되었다. 약간의 추가적인 작업을 통해 C++11부터는 unscoped enum들도 전방선언이 가능하다.  
 일단 이 문제의 근원은 기존 enum의 타입이 때에따라 달라진다는 것이다.   
 ```c++
-enum Color{black, white, red}; //필요 표현량이 적으므로 complier는 Color를 char로 취급한다.
+enum Color{black, white, red}; 
+//필요 표현량이 적으므로 complier는 Color를 char로 취급한다.
 
 enum Status { good = 0,
               failed = 1,
               incomplete = 100,
               corrupt = 200,
               indeterminate = 0xFFFFFFFF
-            };                 //필요 표현범위가 0~0xFFFFFFFF 이므로 Status는 int타입으로 취급한다.
+            };                 
+//필요 표현범위가 0~0xFFFFFFFF 이므로 Status는 int타입으로 취급한다.
 ```
 메모리 최적화를 위하여 컴파일러가 해당 enum에 필요한 최소 타입을 설정하여 enum을 취급하므로
 안에 들어가는 enumerator들을 파악하기전에 enum을 선언할 수 없는 것이다.  
@@ -74,7 +76,8 @@ enum Status { good = 0,
               failed = 1,
               incomplete = 100,
               corrupt = 200,
-              audited = 500, //위의 enum Status에서 값하나 추가되었을 뿐인데... 타입변환도 필요없는 부분...
+              audited = 500, //위의 enum Status에서 값하나 추가되었을 뿐인데... 
               indeterminate = 0xFFFFFFFF
-            }; //하지만 내용이 바뀌었으니 컴파일해보지 않고는 어떤 타입이 될지 알 수 없는것...
+            }; 
+//하지만 내용이 바뀌었으니 컴파일해보지 않고는 어떤 타입이 될지 알 수 없는것...
 ```
