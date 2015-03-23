@@ -107,5 +107,30 @@ UserInfo uInfo;
 ...
 auto val = std::get<uiEmail>(uInfo); //에러가 딱!
 auto val = std::get<static_cast<std::size_t>
-                    (UserInfoField::uiEmail)>(uInfo); //어휴..ㅠㅠ
+                    (UserInfoField::uiEmail)>(uInfo); //제대로 쓰려면..ㅠㅠ
 ```
+약간의 트릭으로 이 문제를 극복할 수 있다. enum class가 가지고 있는 내부 타입으로 직접 형변환하여 리턴하는 템플릿 함수를 만드는 것! ```std::underlying_type<T>```이라는 표준함수를 통해서 enum class의 내부 타입을 확인 할 수 있다. constexpr과 noexcept가 다시 등장하지만 차후 설명할 것이므로 여기선 설명을 넘긴다.  
+```c++
+template<typename E>
+constexpr typename std::underlying_type<E>::type
+   toUType(E enumerator) noexcept
+{
+   return
+     static_cast<typename std::underlying_type<E>::type>
+                 (enumerator);
+}
+```
+C++ 14부터는 ``std::underlying_type<E>::type``을 ``std::underlying_type_t<E>``로 대체해서 쓸 수 있다. 또한 리턴 타입을 auto로 추론하는 것도 가능하므로 위의 템플릿 함수를 보다 가독성있게 변경하는 것이 가능하다.
+```c++
+template<typename E> // C++14의 우월함
+constexpr auto
+   toUType(E enumerator) noexcept
+{
+   return static_cast<std::underlying_type_t<E>>(enumerator);
+}
+```
+이 템플릿 함수의 도움을 받아 우린 좀 덜 성가신 방법으로 enum class를 형변환 하여 사용할 수 있다.
+```c++
+auto val = std::get<toUType(UserInfoField::uiEmail)>(uInfo); //적어도 이전버젼보다는 훌륭하다.
+```
+여전히 불편해 보이지만 기존 enum의 불편함과 불안정함을 고려해보았을때, enum class를 쓰는것을 강하게 추천하고 싶다.
