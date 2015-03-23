@@ -1,6 +1,6 @@
 # Item 10 : enum 말고 enum class 씁시다.
 
-###enum을 선언하면 enum값들은 모두 전역 변수가 된다.  
+###enum을 선언하면 enum의 값들은 모두 전역 변수가 된다.  
 그래서 C++98에서부터 사용되던 enum은 unscoped enum이라고 부른다.  
 ```c++
 enum Color{ black, white, red };
@@ -67,9 +67,7 @@ enum Status { good = 0,
             };                 
 //필요 표현범위가 0~0xFFFFFFFF 이므로 Status는 int타입으로 취급한다.
 ```
-메모리 최적화를 위하여 컴파일러가 해당 enum에 필요한 최소 타입을 설정하여 enum을 취급하므로, 내용을 파악하기전에 타입도 모르는 enum을 선언할 수 없는 것이다.
-enum의 타입이 컴파일러에 의존하므로, enum의 내용이 변경되면 컴파일러가 다시 enum의 타입을 추론해야하는 문제가 발생한다.   
-만일 enum이 많은 파일이 include하는 헤더에 정의되어 있을때, enum값 하나만 바꿔도 거의 전체를 다시 빌드해야할수 있다.
+메모리 최적화를 위하여 컴파일러가 해당 enum에 필요한 최소 타입을 enum의 내부 타입으로 사용하므로, 내용을 파악하기전에 구체적인 타입도 모르는 enum을 선언할 수 없는 것이다. enum의 실제 타입이 컴파일러에 의존하므로, enum의 내용이 변경되면 컴파일러가 다시 enum의 타입을 추론해야하는 문제가 발생한다. 만일 enum이 많은 파일이 include하는 헤더에 정의되어 있을때, enum값 하나만 바꿔도 거의 전체를 다시 빌드해야할수 있다.
 ```c++
 enum Status { good = 0,
               failed = 1,
@@ -80,4 +78,29 @@ enum Status { good = 0,
             }; 
 //하지만 내용이 바뀌었으니 컴파일해보지 않고는 어떤 타입이 될지 알 수 없는것...
 ```
-하지만 enum class는 
+하지만 enum class는 그 타입을 고정시켜서 사용하기 때문에, 전방선언이 가능하며 내용을 바꿔도
+다시 컴파일해야되는 문제가 없다.
+```c++
+enum class Status; //기본적으로 int형을 사용한다. 전방선언에 문제 없다.
+```
+메모리 최적화를 포기한 대신 편리하게 사용할 수 있게한다. 
+물론 이런 경우를 대비하여 만약 사용자가 원한다면 직접 내부 타입을 설정할 수 있다.
+```c++
+enum class Status: std::uint32_t //enum의 내부 타입을 std::uint32_t로 직접 설정
+```
+이제는 unscoped enum(일반 enum)도 내부 타입을 명시할 수 있게 바뀌었기 때문에
+```c++
+enum Status: std::uint8_t; //이렇게 전방선언이 가능하다.
+```
+
+###scoped enum의 유일한 단점
+암시적 형변환을 강력하게 막고 있기 때문에, enum을 index처럼 사용하는 경우 큰 짜증을 유발하게 된다.
+```c++
+using UserInfo = std::tuple<std::string, std::string, std::size_t>;
+
+enum class UserInfoField { uiName, uiEmail, uiReputation }; //그 훌륭하다는 enum class를 딱!
+UserInfo uInfo;
+...
+auto val = std::get<uiEmail>(uInfo); //에러가 딱!
+auto val = std::get<static_cast<std::size_t>(UserInfoField::uiEmail)>(uInfo); //어휴..ㅠㅠ
+```
