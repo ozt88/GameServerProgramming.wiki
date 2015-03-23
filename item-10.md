@@ -93,7 +93,7 @@ enum class Status: std::uint32_t //enum의 내부 타입을 std::uint32_t로 직
 enum Status: std::uint8_t; //이렇게 전방선언이 가능하다.
 ```
 
-###scoped enum의 유일한 단점
+###enum class에도 약점은 있다.
 암시적 형변환을 강력하게 막고 있기 때문에, enum을 index처럼 사용하는 경우 큰 짜증을 유발하게 된다.
 ```c++
 using UserInfo = std::tuple<std::string, std::string, std::size_t>;
