@@ -8,8 +8,7 @@ enum Color{ black, white, red };
 auto white = false; //white가 이미 사용중인 변수 명이기 때문에 에러발생
 ```
 
-이런 무분별한 영역 침범을 막기 위해서 c++11 부터   
-분명한 영역을 설정하는 이른바 scoped enum을 지원하게 되었다.  
+이런 무분별한 영역 침범을 막기 위해서 c++11 부터 분명한 영역을 설정하는 이른바 scoped enum을 지원하게 되었다.  
 ```c++
 enum class Color{black, white, red}; //선언시 enum class로 선언
 ...
@@ -49,12 +48,13 @@ if(c < 14.5){                     //에러 발생
 
 if(static_cast<double>(c) < 14.5){
    auto factor = primeFactor(static_cast<std::size_t>(c));
-...                               //번거롭지만 이렇게 써서 안정성을 높일 수 있다.
+ //번거롭지만 이렇게 써서 안정성을 높일 수 있다.
+...                              
 }
 ```
 ###enum은 전방선언이 안된다.
-정확하게 말하면 안되었다. 약간의 추가적인 작업을 통해 C++11부터는 unscoped enum들도 전방선언이 가능하다.  
-일단 이 문제의 근원은 기존 enum의 타입이 때에따라 달라진다는 것이다.   
+정확하게 말하면 안되었다. 약간의 추가적인 작업을 통해 C++11부터는 unscoped enum들도 전방선언이 가능하다. 
+일단 이 문제의 근원은 기존 enum의 타입이 때에따라 달라진다는 것이다. 
 ```c++
 enum Color{black, white, red}; 
 //필요 표현량이 적으므로 complier는 Color를 char로 취급한다.
@@ -67,12 +67,9 @@ enum Status { good = 0,
             };                 
 //필요 표현범위가 0~0xFFFFFFFF 이므로 Status는 int타입으로 취급한다.
 ```
-메모리 최적화를 위하여 컴파일러가 해당 enum에 필요한 최소 타입을 설정하여   
-enum을 취급하므로 내용을 파악하기전에 타입도 모르는 enum을 선언할 수 없는 것이다.  
-enum의 타입이 컴파일러에 의존하므로, enum의 내용이 변경되면   
-컴파일러가 다시 enum의 타입을 추론해야하는 문제가 발생한다.    
-만일 enum이 많은 파일이 include하는 헤더에 정의되어 있을때,   
-enum값 하나만 바꿔도 거의 전체를 다시 빌드해야할수 있다.   
+메모리 최적화를 위하여 컴파일러가 해당 enum에 필요한 최소 타입을 설정하여 enum을 취급하므로, 내용을 파악하기전에 타입도 모르는 enum을 선언할 수 없는 것이다.
+enum의 타입이 컴파일러에 의존하므로, enum의 내용이 변경되면 컴파일러가 다시 enum의 타입을 추론해야하는 문제가 발생한다.   
+만일 enum이 많은 파일이 include하는 헤더에 정의되어 있을때, enum값 하나만 바꿔도 거의 전체를 다시 빌드해야할수 있다.
 ```c++
 enum Status { good = 0,
               failed = 1,
@@ -83,3 +80,4 @@ enum Status { good = 0,
             }; 
 //하지만 내용이 바뀌었으니 컴파일해보지 않고는 어떤 타입이 될지 알 수 없는것...
 ```
+하지만 enum class는 
