@@ -1,6 +1,6 @@
 # Item 10 : enum <<< enum class
 
-###enum을 선언하면 enum의 값들은 모두 전역 변수가 된다.  
+###enum을 선언하면 enum의 값들은 모두 전역 변수처럼 된다.  
 그래서 C++98에서부터 사용되던 enum은 unscoped enum이라고 부른다.  
 ```c++
 enum Color{ black, white, red };
