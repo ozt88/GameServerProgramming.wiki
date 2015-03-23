@@ -98,9 +98,14 @@ enum Status: std::uint8_t; //이렇게 전방선언이 가능하다.
 ```c++
 using UserInfo = std::tuple<std::string, std::string, std::size_t>;
 
-enum class UserInfoField { uiName, uiEmail, uiReputation }; //그 훌륭하다는 enum class를 딱!
+enum class UserInfoField 
+{ uiName, 
+  uiEmail, 
+  uiReputation 
+}; //enum class가 좋다고 해서 한번 써보았습니다.
 UserInfo uInfo;
 ...
 auto val = std::get<uiEmail>(uInfo); //에러가 딱!
-auto val = std::get<static_cast<std::size_t>(UserInfoField::uiEmail)>(uInfo); //어휴..ㅠㅠ
+auto val = std::get<static_cast<std::size_t>
+                    (UserInfoField::uiEmail)>(uInfo); //어휴..ㅠㅠ
 ```
