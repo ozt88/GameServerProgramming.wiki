@@ -131,6 +131,7 @@ constexpr auto
 ```
 이 템플릿 함수의 도움을 받아 우린 좀 덜 성가신 방법으로 enum class를 형변환 하여 사용할 수 있다.
 ```c++
-auto val = std::get<toUType(UserInfoField::uiEmail)>(uInfo); //적어도 이전버젼보다는 훌륭하다.
+auto val = std::get<toUType(UserInfoField::uiEmail)>
+                (uInfo); //적어도 이전버젼보다는 훌륭하다.
 ```
 여전히 불편해 보이지만 기존 enum의 불편함과 불안정함을 고려해보았을때, enum class를 쓰는것을 강하게 추천하고 싶다.
