@@ -91,4 +91,4 @@ public:
 template<>
 void Widget::processPointer<void>(void*) = delete; //문제없이 봉인
 ```
-
+delete봉인술은 private봉인술의 완벽한 상위호환이다. class영역 밖에서도 사용할 수 있으며, 에러시점이 컴파일 시점으로 고정되며, 에러메시지 또한 분명하다. 그러니까 우리모두 delete봉인술을 사용하자.
