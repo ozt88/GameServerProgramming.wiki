@@ -26,6 +26,7 @@ public:
    Widget(const Widget& rhs) = delete;            //복사 생성자 봉인
    Widget& operator=(const Widget& rhs) = delete; //복사 대입연산자 봉인
 };
+```
 좀더 깔끔하고 알아보기 쉬운 방식으로 함수를 봉인할 수 있다. 하지만 private봉인법과 delete 봉인법에는 그것보다 더 근본적인 차이점이 있다. friends이건 자기자신이건, 정의하지 않음으로 호출을 금지시키는 이전 private봉인법의 경우 그것이 금지된 함수라는 걸 알아차리는 순간이 링크시점이었다. 하지만 이제 delete된 함수라는 것을 컴파일러가 미리 알아채기 때문에, 컴파일 타임에 봉인 함수를 체크할 수 있게 되었다. 
 
 ### delete 선언은 public에 사용하는 것이 convention
