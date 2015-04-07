@@ -196,8 +196,9 @@ public:
    ~StringTable() 
    { makeLogEntry("Destroying StringTable object"); }
 
-   StringTable(const StringTable&&) = default;
+   StringTable(const StringTable&&) = default;    //default 로 추가
    StringTable& operator=(const StringTable&&) = default;
+
 private:
    std::map<int, std::string> values;
 };
