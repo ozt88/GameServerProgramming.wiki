@@ -99,3 +99,88 @@ copy 자동 생성 조건은 move 생성자와 대입 연산자의 생성조건�
 
 
 ### Rule Of Three
+
+"복사 생성자, 복사 대입 연산자, 소멸자 하나라도 정의하면 다른 것들도 다 정의해줘야 한다."는 룰
+자원관리가 필요한(ex: new & delete/ get & release)멤버를 가진 클래스들에서 보통 이 룰이 적용된다.
+위에서 든 문자열을 지닌 클래스의 예도 이것에 해당한다. 이 셋이 같이 다녀야 하는 이유는 다음과 같다.
+
+1. 자원관리가 필요한 멤버는 복사 생성시 깊은 복사를 처리해주어야 한다.   
+2. 깊은 복사가 필요한건 복사 대입 연산에서도 마찬가지이다.  
+3. 자원관리가 필요한 멤버는 소멸자에서 자원 해제를 해줘야한다.  
+
+자원관리를 하는 대표적 클래스인 stl에서 복사 생성자, 복사대입 연산자, 소멸자를 각각 정의하는 이유도
+위와 같다. C++98을 만들었을 때는 Big Three 룰을 별로 신경쓰지 않았다. 그래서 소멸자는 따로 만들었는데
+복사 연산은 자동생성된 Default를 쓰는 코드도 많이 있다. 이제 신경쓰이는 그 녀석을 컴파일러 수준에서 강제하려고하면
+예전에 작성한 코드들이 문제를 일으킨다. 그래서 C++11에서도 이걸 강제할수는 없다고 한다. 
+대신 이번에 새로 들어온 신입부터는 이 까다로운 룰을 적용하는 것이다. 
+
+그러니까 move 연산자들은 복사 연산자들 뿐 아니라 소멸자가 정의된 경우에도 자동 생성이 안된다.
+move 연산자들이 자동 생성되는 조건을 다시 정리해보면 다음과 같다.
+
+* move 연산자들이 정의되지 않았을 때
+* copy 연산자들이 정의되지 않았을 때
+* 소멸자가 정의되지 않았을 때
+
+### default 선언
+
+원칙적으로 이 룰은 소멸자나 복사 연산자들의 자동생성에도 영향을 미쳐야한다. 
+실제로 C++11부터 이 룰에 어긋난 자동 생성들을 권장하지 않는다(deprecate).
+C++ 98에서부터 코딩하던 사람들은 새로운 룰이 성가시다고 생각할 수 있다. 
+default 복사만으로도 충분한데도 복사 연산자들을 만들라고 강요한다.
+이런 성난 군중을 달래기 위해서 C++ 11은 default라는 좋은 키워드를 제공한다.
+default로 선언한 함수는 따로 정의해주지 않아도 기존의 자동 생성함수와 동일한 기능을 수행한다.
+그러니 권장사항에도 맞출 수 있고 귀찮지도 않다.
+
+```c++
+class Widget {
+public:
+…
+~Widget();                          // 소멸자는 선언
+Widget(const Widget&) = default;    // default 복사로 충분하다
+Widget& operator=(const Widget&) = default; // 이하 동문
+…
+};
+```
+
+### default를 사용하면 좋은 경우
+
+본래 Big 3 rule이 적용되는 것이 일반적이기 때문에 이렇게 사용하는 경우가 그리 많지는 않다.
+하지만 다형성을 지원하는 클래스를 만들어야 하는 경우 내용은 default 소멸자와 같더라도
+반드시 virtual로 따로 소멸자를 정의해야한다. 
+그러면 copy연산자들과 move 연산자들도 정의해야되는데 ... 괜히 화가난다.
+이럴 때 `= default` 선언을 활용하면 덜 귀찮고 더 깔끔한 코드가 나온다.
+
+```c++
+class Base {
+public:
+   virtual ~Base() = default; 
+   Base(Base&&) = default;
+   Base& operator=(Base&&) = default;
+   Base(const Base&) = default;
+   Base& operator=(const Base&) = default;
+…
+};
+```
+
+copy연산자들은 자동 생성되는데 move 연산자들은 자동 생성안되어서 발생하는 문제도 있다.
+
+```c++
+class StringTable {
+public:
+   StringTable()
+   { makeLogEntry("Creating StringTable object"); }
+   ~StringTable() 
+   { makeLogEntry("Destroying StringTable object"); }
+private:
+   std::map<int, std::string> values;
+};
+
+StringTable MakeStringTable(); //위 클래스의 팩토리 함수
+StringTable table = MakeStringTable(); //rvalue를 받았을 때 복사생성자가 호출!
+```
+
+위 예제 클래스를 보면 로그를 찍기 위해서 자원 해제와 상관없는 소멸자를 따로 만들어서 사용하고 있다.
+이러면 자동 생성 룰에 의해서 copy연산자들은 자동 생성되고 move연산자들은 자동 생성되지 않는다.
+이 클래스가 멤버로 갖고 있는 std::map 은 자체적으로 관리하는 타입이므로 따로 자원관리가 필요가 없다.
+따라서 default 특수 함수들로도 충분히 커버가 가능한 클래스이다. 하지만 move 연산자들이 자동으로 만들어지지 않았기 때문에
+move 연산이 이루어져야하는 경우 copy를 수행하게 된다.
