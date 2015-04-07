@@ -174,7 +174,7 @@ public:
 private:
    std::map<int, std::string> values;
 };
-
+...
 StringTable MakeStringTable(); //위 클래스의 팩토리 함수
 StringTable table = MakeStringTable(); //rvalue를 받았을 때 복사생성자가 호출!
 ```
@@ -183,4 +183,25 @@ StringTable table = MakeStringTable(); //rvalue를 받았을 때 복사생성자
 이러면 자동 생성 룰에 의해서 copy연산자들은 자동 생성되고 move연산자들은 자동 생성되지 않는다.
 이 클래스가 멤버로 갖고 있는 std::map 은 자체적으로 관리하는 타입이므로 따로 자원관리가 필요가 없다.
 따라서 default 특수 함수들로도 충분히 커버가 가능한 클래스이다. 하지만 move 연산자들이 자동으로 만들어지지 않았기 때문에
-move 연산이 이루어져야하는 경우 copy를 수행하게 된다.
+move 연산이 이루어져야하는 경우 copy를 수행하게 된다. 
+
+멤버인 std::map에 대해서 본래 move 연산이 수행되야 할것을 복사 연산을 수행하게 된다. 
+이 두 연산의 성능 차이는 매우 크다. 만약 여기서 default로 move를 선언해 준다면 큰 폭으로 성능이 개선될 것이다.
+
+```c++
+class StringTable {
+public:
+   StringTable()
+   { makeLogEntry("Creating StringTable object"); }
+   ~StringTable() 
+   { makeLogEntry("Destroying StringTable object"); }
+
+   StringTable(const StringTable&&) = default;
+   StringTable& operator=(const StringTable&&) = default;
+private:
+   std::map<int, std::string> values;
+};
+...
+StringTable table = MakeStringTable(); //rvalue를 받았을 때 move생성자가 호출!
+```
+
