@@ -196,7 +196,9 @@ public:
    ~StringTable() 
    { makeLogEntry("Destroying StringTable object"); }
 
-   StringTable(const StringTable&&) = default;    //default 로 추가
+   StringTable(const StringTable&) = default;   
+   StringTable& operator=(const StringTable&) = default;
+   StringTable(const StringTable&&) = default;   
    StringTable& operator=(const StringTable&&) = default;
 
 private:
@@ -234,3 +236,12 @@ public:
 복사 연산자들과 대입 연산자들을 생성해버린다. 
 지금까지 열심히 설명한 많은 이론들이 무너지는 순간이지만 이렇게 하는 분명한 이유가 있다.
 그 이유는 item 26에서 설명해주신다고 한다.(왜냐고!)
+
+```c++
+class StringTable {
+public:
+   StringTable() {}
+private:
+   std::map<int, std::string> values;
+};
+```
