@@ -30,3 +30,5 @@ reactor는 이벤트에 반응하는 객체이다. 이벤트가 발생하길 기
 reactor 형 I/O 통지모델은 직접 I/O 이벤트를 대기하는 동기형 multiplex 통지모델이다. select나 epoll, WSAEventSelect 등이 이에 해당한다. epoll이 위의 모델을 잘 구현한 사례로 생각한다. 파일 디스크립터를 등록받아 FD별로 event handler를 만들고, 
 wait 호출로 이벤트 대기상태에 있다가, 이벤트가 발생하면 바로 연결한 event handler에 등록된 fd와 이벤트 종류들을 포함한 이벤트 구조체를 리턴한다. 그럼 사용자는 해당 구조체에 알맞은 함수를 사용하여 이벤트를 처리한다. 
 
+
+
