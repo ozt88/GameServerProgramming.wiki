@@ -15,8 +15,10 @@ I/O 이벤트 통지방식의 기본을 배웠다. 좀더 깊은 이해를 위�
 
 ### Reactor 패턴
 
-reactor는 이벤트에 반응하는 객체이다. 이벤트가 발생하길 기다리고, 
-이벤트가 발생하면 event handler에게 이벤트를 발송한다. 
+reactor패턴은 이벤트 핸들 패턴의 전형적인 모습이다. 
+application이 능동적으로 계속해서 처리하기위한 루프를 도는 것이 아니라,
+이벤트에 반응하는 객체(reactor)를 만들고, 사건(이벤트)이 발생하면 application대신 reactor가 반응하여 처리하는 것이다.
+reactor는 이벤트가 발생하길 기다리고, 이벤트가 발생하면 event handler에게 이벤트를 발송한다. 
 따로 application에서 event를 대기하고 분할하는 작업을 하지 않아도 동작할 수 있기 때문에 
 이벤트 multiplexing을 구현하는데 좋은 구조이다. 그 동작 구조를 위의 형식에 맞춰서 설명해본다.
 
@@ -26,7 +28,7 @@ reactor는 이벤트에 반응하는 객체이다. 이벤트가 발생하길 기
 * 분할된 이벤트를 해당 event handler에게 발송한다.(dispatch)
 * event handler에 알맞은 method를 사용하여 이벤트를 처리한다 (process event)
 
-reactor 형 I/O 통지모델은 직접 I/O 이벤트를 대기하는 동기형 multiplex 통지모델이다. select나 epoll, WSAEventSelect 등이 이에 해당한다. 그중에서 epoll이 위의 패턴을 설명하기 편한 사례이다. 
+reactor 패턴의 I/O 통지모델은 직접 I/O 이벤트를 대기하는 동기형 multiplex 통지모델이다. select나 epoll, WSAEventSelect 등이 이에 해당한다. 그중에서 epoll이 위의 패턴을 설명하기 편한 사례이다. 
 파일 디스크립터를 등록받아 FD별로 event handler를 만들고, wait 호출로 이벤트 대기상태에 있다가, 이벤트가 발생하면 바로 연결한 event handler에 등록된 fd와 이벤트 종류들을 포함한 이벤트 구조체를 리턴한다. 그럼 사용자는 해당 구조체에 알맞은 함수를 사용하여 이벤트를 처리한다. 
 
 리엑터 패턴에서 리엑터는 등록된 이벤트 핸들러들을 들고 관리해야한다. 때문에 가지고 있을 수 있는 이벤트 핸들러 개수가 제한된다. select에서 FD_SET의 개수가 제한되는 것도 이런 문제라고 생각한다. 동시에 수많은 I/O 요청이 발생하는 경우 이벤트 핸들러가 엄청 많아지는데 그때 각각을 관리하게 되면 성능이 눈에 띄게 성능이 저하될 것이다. 만약 관리할 수 있는 범위를 넘게 되어버리면 서버가 터져버릴 지도 모른다!
@@ -36,4 +38,30 @@ reactor 형 I/O 통지모델은 직접 I/O 이벤트를 대기하는 동기형 m
 특정 쓰레드에 부하가 걸리면 다른 쓰레드로 I/O 요청이 넘어가야 하는데, 이 기능은 프로그래머가 직접 구현하는 수 밖에 없다. 직접 구현한다 하더라도 OS가 지원해주는 스케쥴링보다 뛰어나기란 매우 어려울 것이다.
 
 ### Proactor 패턴
+
+Reactor 패턴의 문제점은 event handler가 비대해지는 경우에 발생한다. reactor가 event handler를 많이 들고 있어야 하는 이유는 이벤트에 반응하기위해서 각 클라이언트의 상태를 지속적으로 관찰해야하기 때문이다. 생각을 좀 바꿔서 이 문제를 해결하려고 한게 Proactor 패턴이다.
+
+Proactor 패턴은 이벤트를 수동적으로 기다리지 않는다. 오히려 능동적으로 비동기 작업을 지시한다. 그러면 비동기 프로세서가 가능한 일거리들을 demultiplexing한 뒤, 작업까지 비동기로 처리한다. 그리고 작업이 완료되면 비동기 프로세서가 completion dispatch에게 이벤트를 넘기고 dispatcher는 적절한 completion handler(Queue)에 이벤트를 dispatch한다. Reactor에서 event가 작업이 가능함을 알리는 event였다면, Proactor에서 event는 작업의 완료를 알리는 event이다. completion handler에 event가 dispatch되면 completion handler는 미리 정해진 콜백을 호출하여 process event를 처리한다.
+
+* proactor는 비동기 작업을 지시하고 완료 이벤트를 받을 completion handler를 등록한다.(initiate)
+* 비동기 프로세서가 가능한 작업을 대기한다.(receive)
+* 가능한 작업들이 생기면 비동기 프로세서가 작업을 분리하여 비동기적으로 처리한다. (demultiplex / work processing)
+* 작업이 완료되면 비동기 프로세서는 completion dispatcher에게 완료 정보를 넘기고 dispatcher는 정보를 이벤트로 만들어서 적절한 completion handler에게 발송한다.(dispatch)
+* completion handler는 받은 이벤트의 정보를 토대로 정해진 콜백을 호출하여 process event를 처리한다.(process event)
+
+proactor 패턴에서 필수적인 것은 비동기 명령을 처리하는 프로세서이다. 직접 구현하는 방법도 있겠지만, 운영체제의 최적화된 스케쥴링의 도움을 받는 것이 현명하다. 최신 운영체제들(windows, 솔라리스)이 이 역할을 담당하여, proactor 패턴의 이벤트 통지모델을 지원한다. 그중 대표적인것이 windows의 IOCP이다. IOCP에서 유저는 completion handler에 해당하는 CompletionPort를 만들고 WSARecv/Send를 호출하여 Proactive한 I/O 명령을 요청한다. 그리고 GetQueuedCompletionStatus를 호출하여 Completion handler에 이벤트가 왔는지 확인하고, 있으면 완료된 이벤트에 적절한 process를 수행한다.
+
+proactor 패턴은 비동기 프로세서가 잘 스케쥴된 환경에서 작업을 처리하므로, application 단에서 쓰레드를 많이 만들 필요가 업다는 점에서 reactor 패턴의 단점을 극복했다고 할 수 있다. 그리고  application은 completion handler에 도착한 이벤트만 처리하면 되기 때문에, 다른 복잡한 프로그래밍없이 일반 싱글 쓰레드 환경처럼 구성할 수 있다. 대신 비동기 작업이 순차적으로 동작하지 않아서, 순서를 조정하는데 어려움을 겪을 수 있고, 마찬가지의 이유에서 디버깅이 어렵다는 단점이 있다.
+
+### 비동기 작업 프로세서를 구성해보자.
+일반적으로 proactor 패턴을 사용할때는 OS에서 지원해주는 비동기 작업 프로세서를 사용하지만, 직접 구성하는 것도 가능하다.
+우선 application의 쓰레드 제어권 밖에있는 별도의 쓰레드에서 동작해야한다. 따라서 비동기 작업을 처리하는 전담 쓰레드를 별도로 만들어서 사용하는 방법으로 구현해야한다. 그리고 기존의 비동기 작업 프로세서의 기능을 수행할 수 있도록 프로그래밍한다. 
+
+* appliction에서 작업이 요청되면, 작업을 전담할 새로운 쓰레드를 생성해야한다. 
+* 지나친 생성은 문제를 발생시키니, 쓰레드를 제어하면서 생성할 수 있도록 쓰레드 풀을 만들어서 관리한다.
+* 유저의 명령을 즉각 수행하지 못하는 경우가 발생하므로, 명령 큐를 만들어서 사용한다.
+* 작업이 완료되면 completion handler에 통지를 줘야한다. completion dispatcher 역할을 담당하는 쓰레드를 생성한다.
+* 워커 쓰레드들이 작업 완료시 이 쓰레드로 완료 이벤트를 넘긴다. 
+* 이 이벤트는 dispatcher가 가지고 있는 완료 큐에 담긴다.
+* dispatcher가 루프를 돌면서 완료된 이벤트를 적절한 completion handler에 분배한다.
 
