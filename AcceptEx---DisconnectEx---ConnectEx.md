@@ -34,9 +34,29 @@ BOOL AcceptEx(
 
 ### ConnectEx
 
+```c++
 BOOL PASCAL ConnectEx( 
-   _In_ SOCKET s, 
-   _In_ const struct sockaddr *name, 
-   _In_ int namelen, 
-   _In_opt_ PVOID lpSendBuffer, 
-   _In_ DWORD dwSendDataLength, _Out_ LPDWORD lpdwBytesSent, _In_ LPOVERLAPPED lpOverlapped );
+   _In_ SOCKET s, //연결할 소켓
+   _In_ const struct sockaddr *name, //연결할 sockaddr구조체
+   _In_ int namelen, //연결할 sockaddr 길이
+   _In_opt_ PVOID lpSendBuffer, //연결 직후 전송된 데이터가 저장될 버퍼
+   _In_ DWORD dwSendDataLength, //위 버퍼의 사이즈
+   _Out_ LPDWORD lpdwBytesSent, //연결 후 전송된 전체 데이터 사이즈
+   _In_ LPOVERLAPPED lpOverlapped //overlapped 더 이상의 설명은 생략한다
+);
+//반환 값 : error시 FALSE, 성공시 TRUE
+//WSAGetLastError : ERROR_IO_PENDING(작업 진행중), 
+//                  WSAECONNREFUSED, WSAENETUNREACH, WSAETIMEDOUT(다른 connect에서 같은 소켓 사용중)
+```
+
+### DisconnectEx
+
+BOOL DisconnectEx(
+   _In_ SOCKET hSocket, //
+   _In_ LPOVERLAPPED lpOverlapped,
+   _In_ DWORD dwFlags,
+   _In_ DWORD reserved
+);
+//반환 값 : error시 FALSE, 성공시 TRUE
+//WSAGetLastError : WSAEFAULT, WSAEINVAL(lpOverlapped, dwFlags에 잘못된 인자)
+//                  WSAENOTCONN (소켓 불량 : 연결안된 소켓, 이미 closing 중, TF_REUSE_SOCEKT이 아님)
