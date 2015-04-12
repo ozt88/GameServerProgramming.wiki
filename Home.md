@@ -10,7 +10,7 @@
 
 # 이론 숙제
 
-* [Reactor / Proactor]()
+* [Reactor / Proactor](https://github.com/ozt88/GameServerProgramming/wiki/Reactor---Proactor)
 * [Page Locking]()
 * [Packet Journey]()
 
