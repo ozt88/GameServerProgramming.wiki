@@ -51,12 +51,18 @@ BOOL PASCAL ConnectEx(
 
 ### DisconnectEx
 
+```c++
 BOOL DisconnectEx(
-   _In_ SOCKET hSocket, //
-   _In_ LPOVERLAPPED lpOverlapped,
-   _In_ DWORD dwFlags,
-   _In_ DWORD reserved
+   _In_ SOCKET hSocket, //종료할 소켓
+   _In_ LPOVERLAPPED lpOverlapped, //overlapped 구조체...
+   _In_ DWORD dwFlags, //소켓 처리방법(TF_REUSE_SOCKET하면 재사용)
+   _In_ DWORD reserved //0을 쓴다.
 );
 //반환 값 : error시 FALSE, 성공시 TRUE
 //WSAGetLastError : WSAEFAULT, WSAEINVAL(lpOverlapped, dwFlags에 잘못된 인자)
-//                  WSAENOTCONN (소켓 불량 : 연결안된 소켓, 이미 closing 중, TF_REUSE_SOCEKT이 아님)
+//                  WSAENOTCONN (소켓 불량 : 연결안된 소켓, 이미 closing 중)
+```
+
+플래그로 TF_REUSE_SOCKET를 사용하면 종료된 소켓을 재사용할 수 있다. 이것을 활용하여 소켓 풀에서 소켓을 계속해서 할당 해제 하지 않아도 효율적으로 소켓들을 운용할 수 있다. disconnect 완료통지를 받으면 풀에 다시 집어넣어서 재사용하자.
+
+
