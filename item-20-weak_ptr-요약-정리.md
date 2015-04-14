@@ -8,13 +8,15 @@ weak_ptr은 shared_ptr과는 달리 참조 횟수에 영향을 받지 않는 스
 
 ```c++
 //rc : control block의 reference count
-auto spw = std::make_shared<Widget>();  //shared_ptr 최초 생성 rc 1
-std::weak_ptr<Widget> wpw(spw); //weak_ptr 생성 rc 여전히 1
-spw = nullptr; //rc 0 Widget객체 해제되고 wpw는 dangling
+//shared_ptr 최초 생성 rc 1
+auto spw = std::make_shared<Widget>();  
+//weak_ptr 생성 rc 여전히 1
+std::weak_ptr<Widget> wpw(spw);         
+//rc 0 Widget객체 해제되고 wpw는 dangling
+spw = nullptr; 
+//expired() 호출로 댕글링 체크!
+if(wpw.expired())                     
 ...
-if(wpw.expired()){   //expired() 호출로 댕글링 체크하는 것이 가능하다!
-  //댕글링일때 처리
-}
 ```
 
 하지만 이 코드에도 문제는 있다. 첫 번째 문제는 weak_ptr만으로는 댕글링 되지 않은 자원을 역참조해서 가져올 수가 없다는 점이다. 이건 weak_ptr과 쌍이 되는 shared_ptr을 사용한다면 어느정도 해결이 가능하다. 하지만 문제는 여기서 끝나지 않는다. 두 번째 문제는 공유된 자원이 경쟁상태에서 참조 회수가 변경된다면, expired 체크를 벗어난 이후에 참조횟수가 0이 되어서 댕글링된 포인터를 역참조할 가능성이 있다는 거다! 그럼 이제 우리에게 필요한 것은 atomic하게 expired 체크를 하는 동시에 포인터가 가리키는 자원을 바로 역참조해서 가져오는 동작이다. weak_ptr은 이 동작을 두 가지 방법으로 지원한다.
