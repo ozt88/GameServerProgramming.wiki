@@ -43,9 +43,9 @@ while(BlockSize >= BlocksIndex -> ArraySize )
 
 더하여 high-end windows의 LFH는 힙의 멀티쓰레딩이슈까지 처리했다고 한다. 힙은 private힙을 별도로 만들어 주지 않는 이상, 프로세스의 쓰레드들이 공유한다. 그래서 힙 영역을 다루는 API는 힙 할당이 경쟁상태가 되는 경우를 막기위해 atomic한 연산으로 동작한다. 쓰레드들은 힙을 다루는데 비싼 Lock연산을 통해 동작할 수 밖에 없는 문제가 있었다. 
 
-LFH는 affinity한 관리자를 제공한다. 자주 사용되는 bucket들을 내부적인 counter를 통해 접근 수준을 파악하고, 빈번한 bucket에 대해서 해당 bucket의 개수를 두배로 늘린다. 그리고 경쟁상태에 있는 bucket이 발생하면(아마도 빈번한 접근 때문에 개수가 많아졌을것), 대기중인 쓰레드를 다른 bucket으로 접근할 수 있게 해준다.
+LFH는 affinity한 관리자를 제공한다. 자주 사용되는 bucket들을 내부적인 counter를 통해 접근 수준을 파악하고, 빈번한 bucket에 대해서 해당 bucket의 개수를 두배로 늘린다. 그리고 경쟁상태에 있는 bucket이 발생하면(아마도 빈번한 접근 때문에 개수가 많아졌을것), 대기중인 쓰레드를 다른 bucket으로 접근할 수 있게 해준다. 
 
-http://cfile3.uf.tistory.com/image/2159DF3C552FE865220EEA
+![](http://cfile3.uf.tistory.com/image/2159DF3C552FE865220EEA)
 
 # 기타 힙 관리 라이브러리
 
@@ -53,9 +53,8 @@ http://cfile3.uf.tistory.com/image/2159DF3C552FE865220EEA
 
 ### tcmalloc
 
-그 이름도 거창한 thread cache malloc은 구글에서 야심차게 들고나온 메모리 할당 라이브러리이다. 쓰레드별로 private힙을 만들어서 thread local cache 힙으로 사용한다. 그리고 메인 힙은 central heap으로 전체적인 데이터를 관리한다. 쓰레드들이 빈번하게 사용하는 데이터를 local cache힙에 저장하여 힙 경쟁상태에 빠지는 것을 회피한다. 
+그 이름도 거창한 thread cache malloc은 구글에서 야심차게 들고나온 메모리 할당 라이브러리이다. 쓰레드별로 private힙을 만들어서 thread local cache 힙으로 사용한다. 그리고 메인 힙은 central heap으로 전체적인 데이터를 관리한다. 쓰레드들이 빈번하게 사용하는 데이터를 local cache힙에 저장하여 힙 경쟁상태에 빠지는 것을 회피한다. thread local cache가 있음으로 해서 메모리 할당시 불필요한 동기화를 줄이고 그에 따른 lock cost가 꽤 많이 감소되어 성능을 향상시킨다. 멀티 쓰레드환경에서 적은 데이터를 많이 다룰 때 많은 성능 향상을 기대할 수 있다. 라이브러리 설치가 간단하고, 기존 malloc을 변경시키는 방식으로 동작하여 쉽게 사용하기 좋다.
 
+### jemalloc
 
-The LFH addresses these issues by using the core heap manager and look-aside lists. The Windows heap manager implements an automatic tuning algorithm that can enable the LFH by default under certain conditions, such as lock contention or the presence of popular size allocations that have shown better performance with the LFH enabled. For large heaps, a significant percentage of allocations is frequently grouped in a relatively small number of buckets of certain sizes. The allocation strategy used by LFH is to optimize the usage for these patterns by efficiently handling same-size blocks.
-
-To address scalability, the LFH expands the frequently accessed internal structures to a number of slots that is two times larger than the current number of processors on the machine. The assignment of threads to these slots is done by an LFH component called the affinity manager. Initially, the LFH starts using the first slot for heap allocations; however, if a contention is detected when accessing some internal data, the LFH switches the current thread to use a different slot. Further contentions will spread threads on more slots. These slots are controlled for each size bucket to improve locality and minimize the overall memory consumption.
+페이스북에서 만들어준 힙 관리 라이브러리이다. 기존 구조는 tcmalloc과 비슷하게 thread cache 힙을 사용한다. 리눅스 용으로 포팅했다는 것말고는 겉으로 보기에 그리 신선해보이지는 않는다.(직접 구현체를 보지는 않았지만...) 같은 이유에서 멀티쓰레드 환경에 작은 할당이 빈번하게 이루어지는 경우 성능향상을 체감할 수 있다고 한다.
