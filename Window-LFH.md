@@ -1,9 +1,9 @@
 # Windows LFH
 
-* LFH : Low Fragmentation Heap
+* LFH : Low Fragmentation Heap, 단편화가 적은 힙
 * windows 2k SP4, windows XP, windows 2k3 부터 적용
 
-### Heap Fragmentation
+### Heap Fragmentation (힙 단편화)
 
 ![](http://cfs13.tistory.com/image/3/tistory/2008/10/24/16/40/49017be322dcc)
 
