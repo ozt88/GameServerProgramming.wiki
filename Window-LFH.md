@@ -34,7 +34,8 @@ while(BlockSize >= BlocksIndex -> ArraySize )
    {
        //없으면 원하는 사이즈만큼 할당? (정확하지 않다...)
    }
-   BlocksIndex = BlocksIndex -> ExtendedLookup; //있다면 다음번 인덱스로 넘어가서 체크
+   //있다면 다음번 인덱스로 넘어가서 체크
+   BlocksIndex = BlocksIndex -> ExtendedLookup;
 }
 
 //그리고 해당 BlocksIndex가 관리하는 free list에서 원하는 Chunk를 찾아서 할당
