@@ -182,3 +182,62 @@ Custom Allocator를 구현하는데 있어 반드시 지켜야할 사항들이 �
 * pointer, reference 타입을 typedef로 정의해야한다.
 * allocator는 멤버 변수를 가질 수 없다. (stateless functor)
 * rebind 템플릿이 필수적이다. 재할당이 필요한 경우 rebind를 allocator 대신 사용하기 때문인듯...
+
+### STL Allocator 예제 코드 
+**코드참조 https://github.com/zeliard/GSP**
+
+```c++
+//템플릿으로 작성할 것
+template <class T>
+class STLAllocator
+{
+public:
+	STLAllocator() = default;
+        
+        //필요한 타입 정의들...
+	typedef T value_type;
+	typedef value_type* pointer;
+	typedef const value_type* const_pointer;
+	typedef value_type& reference;
+	typedef const value_type& const_reference;
+	typedef std::size_t size_type;
+	typedef std::ptrdiff_t difference_type;
+
+	//복사 생성자
+	template <class U>
+	STLAllocator(const STLAllocator<U>&)
+	{}
+
+	//rebind 템플릿
+	template <class U>
+	struct rebind
+	{
+		typedef STLAllocator<U> other;
+	};
+
+	void construct(pointer p, const T& t)
+	{
+                //replace new (할당하지 않고 생성자만 호출)
+		new(p)T(t);
+	}
+
+	void destroy(pointer p)
+	{
+                //replace delete (해제하지 않고 소멸자만 호출)
+		p->~T();
+	}
+        
+        //할당시 호출되는 함수
+	T* allocate(size_t n)
+	{
+		//메모리 풀에서 할당요청
+		return GMemoryPool->Allocate(n);
+	}
+        //해제시 호출되는 함수
+	void deallocate(T* ptr, size_t n)
+	{
+		//메모리풀에 반납요청
+		GMemoryPool->Deallocate(ptr, n);
+	}
+};
+```
