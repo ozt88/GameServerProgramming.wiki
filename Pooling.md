@@ -15,42 +15,42 @@
 ```c++
 MemoryPool::MemoryPool()
 {
-        //32 바이트 증가순으로 사이즈잘라서 메모리 할당
-	int recent = 0;
-	for (int i = 32; i < 1024; i+=32)
-	{
-		SmallSizeMemoryPool* pool = new SmallSizeMemoryPool(i);
-                //메모리 크기별 적합한 풀을 해싱하는 코드
-		for (int j = recent+1; j <= i; ++j)
-		{
-			mSmallSizeMemoryPoolTable[j] = pool;
-		}
-		recent = i;
-	}
+   //32 바이트 증가순으로 사이즈잘라서 메모리 할당
+   int recent = 0;
+   for (int i = 32; i < 1024; i+=32)
+   {
+      SmallSizeMemoryPool* pool = new SmallSizeMemoryPool(i);
+      //메모리 크기별 적합한 풀을 해싱하는 코드
+      for (int j = recent+1; j <= i; ++j)
+      {
+         mSmallSizeMemoryPoolTable[j] = pool;
+      }
+      recent = i;
+   }
 
-        //128 바이트 증가순으로 사이즈잘라서 메모리 할당
-	for (int i = 1024; i < 2048; i += 128)
-	{
-		SmallSizeMemoryPool* pool = new SmallSizeMemoryPool(i);
-                //메모리 크기별 적합한 풀을 해싱하는 코드		
-                for (int j = recent + 1; j <= i; ++j)
-		{
-			mSmallSizeMemoryPoolTable[j] = pool;
-		}
-		recent = i;
-	}
+   //128 바이트 증가순으로 사이즈잘라서 메모리 할당
+   for (int i = 1024; i < 2048; i += 128)
+   {
+      SmallSizeMemoryPool* pool = new SmallSizeMemoryPool(i);
+      //메모리 크기별 적합한 풀을 해싱하는 코드		
+      for (int j = recent + 1; j <= i; ++j)
+      {
+         mSmallSizeMemoryPoolTable[j] = pool;
+      }
+      recent = i;
+   }
 
-	//256 바이트 증가순으로 사이즈잘라서 메모리 할당
-	for(int i = 2048; i <= 4096; i += 256)
-	{
-		SmallSizeMemoryPool* pool = new SmallSizeMemoryPool(i);
-                //메모리 크기별 적합한 풀을 해싱하는 코드
-		for(int j = recent + 1; j <= i; ++j)
-		{
-			mSmallSizeMemoryPoolTable[j] = pool;
-		}
-		recent = i;
-	}
+   //256 바이트 증가순으로 사이즈잘라서 메모리 할당
+   for(int i = 2048; i <= 4096; i += 256)
+   {
+      SmallSizeMemoryPool* pool = new SmallSizeMemoryPool(i);
+      //메모리 크기별 적합한 풀을 해싱하는 코드
+      for(int j = recent + 1; j <= i; ++j)
+      {
+         mSmallSizeMemoryPoolTable[j] = pool;
+      }
+      recent = i;
+   }
 }
 ```
 
@@ -59,23 +59,22 @@ MemoryPool::MemoryPool()
 ```c++ 
 void* MemoryPool::Allocate(int size)
 {
-        //메모리 앞에 들어갈 헤더정보
-	MemAllocInfo* header = nullptr;
-	int realAllocSize = size + sizeof(MemAllocInfo);
-
-         // front manager로 관리할 수 있는 사이즈인지 체크
-	if (realAllocSize > MAX_ALLOC_SIZE)
-	{
-                //안들어가면 일반 할당
-		header = reinterpret_cast<MemAllocInfo*>(_aligned_malloc(realAllocSize, MEMORY_ALLOCATION_ALIGNMENT));
-	}
-	else
-	{
-		//SmallSizeMemoryPool에서 할당
-		header = mSmallSizeMemoryPoolTable[realAllocSize]->Pop();
-	}
-        //헤더에 메모리를 추가하여 반환
-	return AttachMemAllocInfo(header, realAllocSize);
+   //메모리 앞에 들어갈 헤더정보
+   MemAllocInfo* header = nullptr;
+   int realAllocSize = size + sizeof(MemAllocInfo);
+   // front manager로 관리할 수 있는 사이즈인지 체크
+   if (realAllocSize > MAX_ALLOC_SIZE)
+   {
+      //안들어가면 일반 할당
+      header = reinterpret_cast<MemAllocInfo*>(_aligned_malloc(realAllocSize, MEMORY_ALLOCATION_ALIGNMENT));
+   }
+   else
+   {
+      //SmallSizeMemoryPool에서 할당
+      header = mSmallSizeMemoryPoolTable[realAllocSize]->Pop();
+   }
+   //헤더에 메모리를 추가하여 반환
+   return AttachMemAllocInfo(header, realAllocSize);
 }
 ```
 * 메모리 해제
@@ -83,25 +82,25 @@ void* MemoryPool::Allocate(int size)
 ```c++
 void MemoryPool::Deallocate(void* ptr, long extraInfo)
 {
-        //헤더정보 추출
-	MemAllocInfo* header = DetachMemAllocInfo(ptr);
-	///< 최근 할당에 관련된 정보 힌트
-	header->mExtraInfo = extraInfo;
-	///< 두번 해제 체크 위해
-	long realAllocSize = InterlockedExchange(&header->mAllocSize, 0);
+   //헤더정보 추출
+   MemAllocInfo* header = DetachMemAllocInfo(ptr);
+   ///< 최근 할당에 관련된 정보 힌트
+   header->mExtraInfo = extraInfo;
+   ///< 두번 해제 체크 위해
+   long realAllocSize = InterlockedExchange(&header->mAllocSize, 0);
 	
-	CRASH_ASSERT(realAllocSize> 0);
-        // front manager로 관리할 수 있는 사이즈인지 체크
-	if (realAllocSize > MAX_ALLOC_SIZE)
-	{
-                //그냥 프리
-		_aligned_free(header); 
-	}
-	else
-	{
-		//재사용을 위한 반환
-                mSmallSizeMemoryPoolTable[realAllocSize]->Push(header);
-	}
+   CRASH_ASSERT(realAllocSize> 0);
+   // front manager로 관리할 수 있는 사이즈인지 체크
+   if (realAllocSize > MAX_ALLOC_SIZE)
+   {
+      //back end 해제 (일반 반환)
+      _aligned_free(header); 
+   }
+   else
+   {
+      //front end 해제 (메모리 풀에 반환)
+      mSmallSizeMemoryPoolTable[realAllocSize]->Push(header);
+   }
 }
 ```
 # 오브젝트 풀 
@@ -120,61 +119,60 @@ void MemoryPool::Deallocate(void* ptr, long extraInfo)
 ```c++
 static void* operator new( size_t objSize )
 {
-	//lock 잠금
-	ClassTypeLock<TOBJECT>::LockGuard();
-	//freeList 체크
-	if(mFreeList == nullptr)
-	{
-		//필요한 바이트 개수만큼 오브젝트 freeList의 chunk들을 할당
-		mFreeList = new uint8_t[sizeof(TOBJECT)*ALLOC_COUNT];
+   //lock 잠금
+   ClassTypeLock<TOBJECT>::LockGuard();
+   //freeList 체크
+   if(mFreeList == nullptr)
+   {
+      //필요한 바이트 개수만큼 오브젝트 freeList의 chunk들을 할당
+      mFreeList = new uint8_t[sizeof(TOBJECT)*ALLOC_COUNT];
 
-		//다음번 오브젝트의 주소
-		uint8_t* pNext = mFreeList;
-		//FLink와 같이 다음번 주소를 메모리 공간에 저장한다.
-		uint8_t** ppCurr = reinterpret_cast<uint8_t**>( mFreeList );
+      //다음번 오브젝트의 주소
+      uint8_t* pNext = mFreeList;
+      //FreeList의 FLink처럼 다음번 주소를 메모리 공간에 저장한다.
+      uint8_t** ppCurr = reinterpret_cast<uint8_t**>( mFreeList );
 
-		for(int i = 0; i < ALLOC_COUNT - 1; ++i)
-		{
-			//오브젝트 할당 공간 맨 앞(unint8_t사이즈만큼)에 
-			//FLink를 저장한다.
-			pNext += sizeof(TOBJECT);
-			*ppCurr = pNext;
-			ppCurr = reinterpret_cast<uint8_t**>( pNext );
-		}
-		//할당할 수 있는 토탈 카운트 ++
-		mTotalAllocCount += ALLOC_COUNT;
-	}
+      for(int i = 0; i < ALLOC_COUNT - 1; ++i)
+      {
+         //오브젝트 할당 공간 맨 앞(unint8_t사이즈만큼)에 FLink를 저장한다.
+         pNext += sizeof(TOBJECT);
+	*ppCurr = pNext;
+	ppCurr = reinterpret_cast<uint8_t**>( pNext );
+      }
+      //할당할 수 있는 토탈 카운트 ++
+      mTotalAllocCount += ALLOC_COUNT;
+   }
 
-	//pAvailable은 사용가능한 공간의 포인터
-	//현재 사용가능한 공간은 mFreeList(맨 앞)에 있는 오브젝트 공간
-	uint8_t* pAvailable = mFreeList;
-	//mFreeList는 FLink를 따라 이동
-	mFreeList = *reinterpret_cast<uint8_t**>( pAvailable );
-
-	//현재 사용하는 카운트 ++ 다쓰면 프리리스트 null처리
-	if(++mCurrentUseCount > mTotalAllocCount)
-	{
-		mFreeList = nullptr;
-	}
-
-	return pAvailable;
+   //pAvailable은 사용가능한 공간의 포인터
+   //현재 사용가능한 공간은 mFreeList(맨 앞)에 있는 오브젝트 공간
+   uint8_t* pAvailable = mFreeList;
+   //mFreeList는 FLink를 따라 다음번 오브젝트 메모리로 변경
+   mFreeList = *reinterpret_cast<uint8_t**>( pAvailable );
+   
+   //현재 사용하는 카운트 ++ 다쓰면 프리리스트 null처리
+   if(++mCurrentUseCount > mTotalAllocCount)
+   {
+      mFreeList = nullptr;
+   }
+   
+   return pAvailable;
 }
 ```
 * 오브젝트 생성시 사용하는 delete operator 오버라이딩
 ```c++
 static void	operator delete( void* obj )
 {
-	//lock 잠금
-	ClassTypeLock<TOBJECT>::LockGuard();
-	CRASH_ASSERT(mCurrentUseCount > 0);
+   //lock 잠금
+   ClassTypeLock<TOBJECT>::LockGuard();
+   CRASH_ASSERT(mCurrentUseCount > 0);
 
-	//반환하기 전에 카운트 --
-	--mCurrentUseCount;
+   //반환하기 전에 카운트 --
+   --mCurrentUseCount;
 
-	//반환된 free chunk에 FLink입력
-	*reinterpret_cast<uint8_t**>( obj ) = mFreeList;
-	//새로운 freeList의 최초 공간은 반환된 오브젝트
-	mFreeList = static_cast<uint8_t*>( obj );
+   //반환된 free chunk에 FLink입력
+   *reinterpret_cast<uint8_t**>( obj ) = mFreeList;
+   //새로운 freeList의 최초 공간은 반환된 오브젝트
+   mFreeList = static_cast<uint8_t*>( obj );
 }
 ```
 # STL에서 풀링
@@ -198,52 +196,52 @@ template <class T>
 class STLAllocator
 {
 public:
-	STLAllocator() = default;
+   STLAllocator() = default;
         
-        //필요한 타입 정의들...
-	typedef T value_type;
-	typedef value_type* pointer;
-	typedef const value_type* const_pointer;
-	typedef value_type& reference;
-	typedef const value_type& const_reference;
-	typedef std::size_t size_type;
-	typedef std::ptrdiff_t difference_type;
+   //필요한 타입 정의들...
+   typedef T value_type;
+   typedef value_type* pointer;
+   typedef const value_type* const_pointer;
+   typedef value_type& reference;
+   typedef const value_type& const_reference;
+   typedef std::size_t size_type;
+   typedef std::ptrdiff_t difference_type;
 
-	//복사 생성자
-	template <class U>
-	STLAllocator(const STLAllocator<U>&)
-	{}
+   //복사 생성자
+   template <class U>
+   STLAllocator(const STLAllocator<U>&)
+   {}
 
-	//rebind 템플릿
-	template <class U>
-	struct rebind
-	{
-		typedef STLAllocator<U> other;
-	};
+   //rebind 템플릿
+   template <class U>
+   struct rebind
+   {
+      typedef STLAllocator<U> other;
+   };
+   
+   void construct(pointer p, const T& t)
+   {
+      //replace new (할당하지 않고 생성자만 호출)
+      new(p)T(t);
+   }
 
-	void construct(pointer p, const T& t)
-	{
-                //replace new (할당하지 않고 생성자만 호출)
-		new(p)T(t);
-	}
-
-	void destroy(pointer p)
-	{
-                //replace delete (해제하지 않고 소멸자만 호출)
-		p->~T();
-	}
+   void destroy(pointer p)
+   {
+      //replace delete (해제하지 않고 소멸자만 호출)
+      p->~T();
+   }
         
-        //할당시 호출되는 함수
-	T* allocate(size_t n)
-	{
-		//메모리 풀에서 할당요청
-		return GMemoryPool->Allocate(n);
-	}
-        //해제시 호출되는 함수
-	void deallocate(T* ptr, size_t n)
-	{
-		//메모리풀에 반납요청
-		GMemoryPool->Deallocate(ptr, n);
-	}
+   //할당시 호출되는 함수
+   T* allocate(size_t n)
+   {
+      //메모리 풀에서 할당요청
+      return GMemoryPool->Allocate(n);
+   }
+   //해제시 호출되는 함수
+   void deallocate(T* ptr, size_t n)
+   {
+      //메모리풀에 반납요청
+      GMemoryPool->Deallocate(ptr, n);
+   }
 };
 ```
