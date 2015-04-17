@@ -111,6 +111,7 @@ void MemoryPool::Deallocate(void* ptr, long extraInfo)
 
 * 오브젝트 생성시 사용하는 new operator 오버라이딩
 
+```c++
 static void* operator new( size_t objSize )
 {
 	//lock 잠금
@@ -152,9 +153,9 @@ static void* operator new( size_t objSize )
 
 	return pAvailable;
 }
-
+```
 * 오브젝트 생성시 사용하는 delete operator 오버라이딩
-
+```c++
 static void	operator delete( void* obj )
 {
 	//lock 잠금
@@ -169,7 +170,7 @@ static void	operator delete( void* obj )
 	//새로운 freeList의 최초 공간은 반환된 오브젝트
 	mFreeList = static_cast<uint8_t*>( obj );
 }
-
+```
 ### STL에서 풀링
 
 STL은 객체들을 관리할 수 있는 컨테이너 객체를 제공한다. 우리가 오브젝트 풀을 사용할때, STL의 도움을 받을 수 있다면 더 사용성이 높고 관리하기 편한 풀을 사용할 수 있을 것이다. STL은 일반적으로 새로운 객체를 받아서 저장할 때, 대상 객체를 복사해서 저장하고, 해제할때는 객체의 소멸자를 호출하는 방식으로 동작한다. 이 동작을 우리의 풀에 맞는 동작으로 변경할 수 있다면 STL에 풀을 적용하는 것이 꿈은 아닐 것이다. 하지만 STL내부 동작을 변경하려면 라이브러리를 건드려야할텐데, 뭔가 마음 한켠에서 '괜찮을까?'하는 울림이 전해져 온다. 이런 우리의 고민을 알아주기라도 하듯 STL은 객체를 받아서 할당하고 지울때 해제하는 동작을 커스터마이징 할 수 있는 API를 제공한다. 이것이 STL Custom Allocator이다.
