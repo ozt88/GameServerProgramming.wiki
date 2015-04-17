@@ -5,11 +5,170 @@
 
 메모리 풀은 이런 문제들을 해결할 수 있는 좋은 방법이다. 미리 유저가 큰 메모리를 할당 받은뒤에 풀에 저장하고 필요한 경우 그 메모리를 분할하여 사용하고 반납하는 것으로 유저레벨 메모리 할당/해제를 수행할 수 있다. 이런 방법으로 시스템 콜을 줄이고, 불필요한 메모리 할당을 줄일 수 있다. 그리고 실제 사용하는 패턴에 맞춰 메모리 공간을 빈틈없이 사용할 수 있다면, 파편화 이슈를 잡는 것은 물론 Locality를 높여 성능을 향상시킬 수 도 있다.
 
+### 메모리 풀 예제 코드 
+
+* 메모리 풀 생성
+
+```c++
+MemoryPool::MemoryPool()
+{
+        //32 바이트 증가순으로 사이즈잘라서 메모리 할당
+	int recent = 0;
+	for (int i = 32; i < 1024; i+=32)
+	{
+		SmallSizeMemoryPool* pool = new SmallSizeMemoryPool(i);
+                //메모리 크기별 적합한 풀을 해싱하는 코드
+		for (int j = recent+1; j <= i; ++j)
+		{
+			mSmallSizeMemoryPoolTable[j] = pool;
+		}
+		recent = i;
+	}
+
+        //128 바이트 증가순으로 사이즈잘라서 메모리 할당
+	for (int i = 1024; i < 2048; i += 128)
+	{
+		SmallSizeMemoryPool* pool = new SmallSizeMemoryPool(i);
+                //메모리 크기별 적합한 풀을 해싱하는 코드		
+                for (int j = recent + 1; j <= i; ++j)
+		{
+			mSmallSizeMemoryPoolTable[j] = pool;
+		}
+		recent = i;
+	}
+
+	//256 바이트 증가순으로 사이즈잘라서 메모리 할당
+	for(int i = 2048; i <= 4096; i += 256)
+	{
+		SmallSizeMemoryPool* pool = new SmallSizeMemoryPool(i);
+                //메모리 크기별 적합한 풀을 해싱하는 코드
+		for(int j = recent + 1; j <= i; ++j)
+		{
+			mSmallSizeMemoryPoolTable[j] = pool;
+		}
+		recent = i;
+	}
+}
+```
+
+* 메모리 할당
+
+```c++ 
+void* MemoryPool::Allocate(int size)
+{
+        //메모리 앞에 들어갈 헤더정보
+	MemAllocInfo* header = nullptr;
+	int realAllocSize = size + sizeof(MemAllocInfo);
+
+         // front manager로 관리할 수 있는 사이즈인지 체크
+	if (realAllocSize > MAX_ALLOC_SIZE)
+	{
+                //안들어가면 일반 할당
+		header = reinterpret_cast<MemAllocInfo*>(_aligned_malloc(realAllocSize, MEMORY_ALLOCATION_ALIGNMENT));
+	}
+	else
+	{
+		//SmallSizeMemoryPool에서 할당
+		header = mSmallSizeMemoryPoolTable[realAllocSize]->Pop();
+	}
+        //헤더에 메모리를 추가하여 반환
+	return AttachMemAllocInfo(header, realAllocSize);
+}
+```
+* 메모리 해제
+
+```c++
+void MemoryPool::Deallocate(void* ptr, long extraInfo)
+{
+        //헤더정보 추출
+	MemAllocInfo* header = DetachMemAllocInfo(ptr);
+	///< 최근 할당에 관련된 정보 힌트
+	header->mExtraInfo = extraInfo;
+	///< 두번 해제 체크 위해
+	long realAllocSize = InterlockedExchange(&header->mAllocSize, 0);
+	
+	CRASH_ASSERT(realAllocSize> 0);
+        // front manager로 관리할 수 있는 사이즈인지 체크
+	if (realAllocSize > MAX_ALLOC_SIZE)
+	{
+                //그냥 프리
+		_aligned_free(header); 
+	}
+	else
+	{
+		//재사용을 위한 반환
+                mSmallSizeMemoryPoolTable[realAllocSize]->Push(header);
+	}
+}
+```
 ### 오브젝트 풀
 
 오브젝트 풀은 특정 개체(object)를 미리 생성해두고 필요할 때 풀에서 받아 사용하고, 사용을 다하면 반납하여 풀에 다시 저장하는 방식을 말한다. 빈번하게 생성/소멸되는데 비해 생성자/소멸자 호출시 비용이 많이 드는 객체에 대해서 오브젝트 풀을 사용하면 큰 성능 향상을 기대할 수 있을 것이다. 
 
 또한 오브젝트 풀은 메모리 풀의 하위개념으로도 동작할 수 있다. 같은 객체들을 사용하는 메모리 공간을 미리 할당받아서 객체당 필요한 사이즈로 메모리를 분할해놓는다. 이렇게 되면 주어진 연속된 메모리 공간을 또다른 풀로 사용하기 때문에, 전체 영역을 따로 해제할 일이 적기에 빈틈없이 메모리를 사용할 수 있다는 장점이 있고, 같은 종류의 오브젝트를 순회하는 경우 빠른 접근 속도를 기대할 수 있다.
+
+### 오브젝트 풀 예제 코드
+
+* 오브젝트 생성시 사용하는 new operator 오버라이딩
+
+static void* operator new( size_t objSize )
+{
+	//lock 잠금
+	ClassTypeLock<TOBJECT>::LockGuard();
+	//freeList 체크
+	if(mFreeList == nullptr)
+	{
+		//필요한 바이트 개수만큼 오브젝트 freeList의 chunk들을 할당
+		mFreeList = new uint8_t[sizeof(TOBJECT)*ALLOC_COUNT];
+
+		//다음번 오브젝트의 주소
+		uint8_t* pNext = mFreeList;
+		//FLink와 같이 다음번 주소를 메모리 공간에 저장한다.
+		uint8_t** ppCurr = reinterpret_cast<uint8_t**>( mFreeList );
+
+		for(int i = 0; i < ALLOC_COUNT - 1; ++i)
+		{
+			//오브젝트 할당 공간 맨 앞(unint8_t사이즈만큼)에 
+			//FLink를 저장한다.
+			pNext += sizeof(TOBJECT);
+			*ppCurr = pNext;
+			ppCurr = reinterpret_cast<uint8_t**>( pNext );
+		}
+		//할당할 수 있는 토탈 카운트 ++
+		mTotalAllocCount += ALLOC_COUNT;
+	}
+
+	//pAvailable은 사용가능한 공간의 포인터
+	//현재 사용가능한 공간은 mFreeList(맨 앞)에 있는 오브젝트 공간
+	uint8_t* pAvailable = mFreeList;
+	//mFreeList는 FLink를 따라 이동
+	mFreeList = *reinterpret_cast<uint8_t**>( pAvailable );
+
+	//현재 사용하는 카운트 ++ 다쓰면 프리리스트 null처리
+	if(++mCurrentUseCount > mTotalAllocCount)
+	{
+		mFreeList = nullptr;
+	}
+
+	return pAvailable;
+}
+
+* 오브젝트 생성시 사용하는 delete operator 오버라이딩
+
+static void	operator delete( void* obj )
+{
+	//lock 잠금
+	ClassTypeLock<TOBJECT>::LockGuard();
+	CRASH_ASSERT(mCurrentUseCount > 0);
+
+	//반환하기 전에 카운트 --
+	--mCurrentUseCount;
+
+	//반환된 free chunk에 FLink입력
+	*reinterpret_cast<uint8_t**>( obj ) = mFreeList;
+	//새로운 freeList의 최초 공간은 반환된 오브젝트
+	mFreeList = static_cast<uint8_t*>( obj );
+}
 
 ### STL에서 풀링
 
