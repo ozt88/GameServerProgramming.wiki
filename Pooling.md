@@ -190,6 +190,8 @@ Custom Allocator를 구현하는데 있어 반드시 지켜야할 사항들이 �
 ### STL Allocator 예제 코드 
 **코드참조 https://github.com/zeliard/GSP**
 
+* 메모리 풀 사용하는 Allocator Template
+
 ```c++
 //템플릿으로 작성할 것
 template <class T>
@@ -244,4 +246,66 @@ public:
       GMemoryPool->Deallocate(ptr, n);
    }
 };
+```
+
+* Allocator STL에 적용하기
+
+```c++
+//Allocator를 적용한 새로운 X-STL 
+template <class T>
+struct xvector
+{
+   typedef std::vector<T, STLAllocator<T>> type;
+};
+
+template <class T>
+struct xdeque
+{
+   typedef std::deque<T, STLAllocator<T>> type;
+};
+
+template <class T>
+struct xlist
+{
+   typedef std::list<T, STLAllocator<T>> type;
+};
+
+template <class K, class T, class C = std::less<K> >
+struct xmap
+{
+   typedef std::map<K, T, C, STLAllocator<std::pair<K,T>>> type;
+};
+
+template <class T, class C = std::less<T> >
+struct xset
+{
+   typedef std::set<T, C , STLAllocator<T>> type;
+};
+
+template <class K, class T, class C = std::hash_compare<K, std::less<K>> >
+struct xhash_map
+{
+   typedef std::hash_map<K, T, C, STLAllocator<std::pair<K, T>> > type;
+};
+
+template <class T, class C = std::hash_compare<T, std::less<T>> >
+struct xhash_set
+{
+   typedef std::hash_set<T, C, STLAllocator<T> > type;
+};
+
+template <class T, class C = std::less<std::vector<T>::value_type> >
+struct xpriority_queue
+{
+   typedef std::priority_queue<T, std::vector<T, STLAllocator<T>>, C > type;
+};
+
+typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, STLAllocator<wchar_t>> xstring;
+
+
+//실제 적용사례
+//typedef ::type으로 X-STL의 타입을 받아 사용한다.
+typedef xlist<ClientSession*>::type ClientList;
+ClientList	mFreeSessionList;
+
 ```
