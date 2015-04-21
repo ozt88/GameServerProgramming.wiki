@@ -129,9 +129,10 @@ Widget::~Widget() = default; //어차피 내용없다면 default로 선언해도
 ...
 ```
 
-### 같은 이유에서 발생하는 다른 문제들
+### 같은 이유에서 발생하는 다른 문제들 : move
 
 모든 special member function들은 같은 이유에서 같은 에러메시지를 띄울 수 있다. move 생성/대입연산자 부터 알아보자.
+unique_ptr은 자체적으로 move 연산을 지원하므로 default move면 충분하다.
 
 ```c++
 //in Widget.h
@@ -144,6 +145,7 @@ public:
    Widget operator=(Widget&& rhs) = default;  //error 발생
    ...
 }
+```
 
 소멸자와 완전히 같은이유에서 에러가 발생한다. move 대입연산을 할때 기존의 멤버를 삭제하는 작업을 진행하기 때문이다. move 생성자는 조금 다르게 exception처리에서 기존 멤버를 삭제하는 작업을 진행하기 때문에 에러가 발생한다. 어쨋든 원인은 동일하고 해결책도 같다.
 
@@ -154,8 +156,8 @@ public:
    Widget();
    ~Widget();
 
-   Widget(Widget&& rhs) = default;           
-   Widget operator=(Widget&& rhs) = default;  //error 발생
+   Widget(Widget&& rhs)t;           //선언만
+   Widget operator=(Widget&& rhs);  
    ...
 }
 
@@ -165,3 +167,61 @@ Widget::Widget(Widget&& rhs) = default;
 Widget& Widget::operator=(Widget&& rhs) = default;  //정의 해주자.
 ...
 ```
+
+### 같은 이유에서 발생하는 다른 문제들 : copy
+
+copy는 좀 이야기가 다르다. 하지만 결과는 같다. unique_ptr pImpl을 사용한 클래스에서 copy special-member function들은 자동으로 생성되지 않는다. 이유는 unique_ptr이 move-only타입이기 때문이다. 만약 복사가 된다 쳐도 그냥 unique_ptr을 그대로 복사할 것이기 때문에, 직접 copy 연산자들을 정의해줘야한다. 새로 unique_ptr<Impl>을 만들고 기존 pImpl의 내용을 복사하자. 
+
+
+```c++
+//in Widget.h
+class Widget{
+public:
+   ...
+   Widget(Widget& rhs);           //선언하고
+   Widget operator=(Widget& rhs); 
+   ...
+}
+
+//in Widget.cpp
+...
+Widget::Widget(Widget& rhs)
+   : pImpl(std::make_unique<Impl>(*rhs.pImpl))
+{};
+Widget& Widget::operator=(Widget&& rhs){
+   *pImpl = *rhs.pImpl;
+   return *this;
+}
+...
+```
+
+Impl 구조체가 일반 타입들로 구성되어있으므로 Impl의 default 복사 생성/대입 연산자를 사용하면 충분하다.(들어간 멤버변수들의 타입이 제대로 복사 연산을 지원하기만 한다면) new 대신 make_unique를 사용한 것도 잘 눈여겨 보자.
+
+### share_ptr로 pImpl을 만든다면?
+
+효율을 위해 배타적 소유권을 가진 unique_ptr로 pImpl을 만들어 썻지만 shared_ptr로 pImpl을 사용하는 것도 가능은 하다. (불필요한 control box가 따로 생성되는 비효율의 문제는 분명하지만...) 주목할 점은 shared_ptr에서 우리가 이야기한 모든 문제들이 발생하지 않는다는 점이다. 
+
+```c++
+//in Widget.h
+class Widget{
+public:
+   Widget();
+   ...
+private:
+   struct Impl;
+   std::shared_ptr<Impl> pImpl;
+};
+
+//in Other.cpp
+#include "Widget.h"
+...
+{
+   Widget w1;
+   auto w2(w1);       //copy 생성자 문제 없다.
+   w1 = std::move(w2);//move 대입 연산 문제 없다.
+}//소멸자 문제 없다.
+```
+
+이 모든 이유는 unique_ptr과는 달리 shared_ptr이 custom deleter를 다른 방식으로 관리하기 때문이다. unique_ptr의 경우 deleter를 해당 포인터의 타입으로 관리한다. 따라서 컴파일러는 deleter의 타입을 파악하는데 런타임 데이터를 최소화할 수 있다. 그래서 inline special member function이 호출할 때에 실행 파일을 고려하지 않고 타입 체크가 수행되는 것이다. 
+
+shared_ptr의 경우 custom deleter는 포인터 타입의 일부가 아니다. 따라서 deleter를 추론하는데 런타입 데이터를 필요로 한다. 이것은 코드를 좀 느리게 수행하는 대신, deleter를 컴파일이 완료된 시점에서 파악한다. 그래서 inline으로 호출된 함수에서도 실행파일을 고려하여 타입체크를 수행한다. 따라서 shared_ptr에서 해당 타입은 complete한 타입으로 인지할 수 있는 것이다. 물론 그렇다고 Pimple Idiom에서 shared_ptr을 고르는 것은 올바른 선택은 아니다. Widget과 Widget::Impl의 관계는 분명한 배타적 소유권이기에 unque_ptr이 더 적합한 툴이다. 하지만 이런 shared_ptr을 선택했을때 얻는 이점을 알고 있으면 필요한 상황에서 긴요하게 써먹을 수 있을 것이다.
