@@ -124,7 +124,8 @@ private:
 //in Widget.cpp
 ...
 Widget::~Widget(){}; //정의하기만 하면 에러 안녕
-//Widget::~Widget() = default; //어차피 내용없다면 default로 선언해도 충분하다.
+//or
+Widget::~Widget() = default; //어차피 내용없다면 default로 선언해도 충분하다.
 ...
 ```
 
