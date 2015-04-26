@@ -34,6 +34,19 @@
 * 순환 대기 예방  
 자원에 순서를 매긴다. (이후 Lock Hierarchy에서 자세히 설명할 예정) 프로세스는 자원의 순서에 따라서 요청해야한다.
 
+### Lock Hierarchy
+
+순환 대기 예방법의 한 종류. 각 자원에 할당된 Lock에 우선순위를 매기고 다음과 같은 사용규칙에 의해 자원을 획득한다. 
+
+* 자원은 우선순위 순서대로 획득해야한다.   
+자신이 획득한 Lock의 순번이 최대 n이라면, n < x 인 순번의 자원을 요청할 수 없다.
+* 같은 순위의 자원에 대해서는 별도의 Lock예방을 한다. (ex 보유 대기 후 예방)
+
+![](http://maxim.int.ru/bookshelf/PthreadsProgram/img/03FIG02_65.gif)
+http://maxim.int.ru/bookshelf/PthreadsProgram/htm/r_27.html
+
+위 그림처럼 Lock Hierarchy를 유지한다면, 순환(circle)이 발생할 수가 없다.
+
 ### DeadLock의 회피/탐지
 
 자원 예방은 프로세스의 자원의 요청 방식을 제약한다는 점에서, 자원의 전체적인 이용률과 처리율에 나쁜 영향을 미칠 수 있다. 자원 관리자가 할당에 Deadlock이 발생할지를 '탐지'할 수 있다면 탐지된 결과에 따라서 안전성을 체크하고 자원할당을 스케쥴링하여 DeadLock을 '회피'하는 효과적인 공유를 이끌어 낼 수 있을 것이다. 
@@ -87,4 +100,3 @@ for(auto i = 0; i < P.size(); ++i)
 //모든 프로세스의 자원 할당이 가능하면 안전상태
 return true;
 ```
-
