@@ -51,7 +51,7 @@ http://maxim.int.ru/bookshelf/PthreadsProgram/htm/r_27.html
 
 자원 예방은 프로세스의 자원의 요청 방식을 제약한다는 점에서, 자원의 전체적인 이용률과 처리율에 나쁜 영향을 미칠 수 있다. 자원 관리자가 할당에 Deadlock이 발생할지를 '탐지'할 수 있다면 탐지된 결과에 따라서 안전성을 체크하고 자원할당을 스케쥴링하여 DeadLock을 '회피'하는 효과적인 공유를 이끌어 낼 수 있을 것이다. 
 
-![http://tech.blog.framgia.com/vn/?p=1569](http://tech.blog.framgia.com/vn/wp-content/uploads/2013/03/7.png)
+![](http://tech.blog.framgia.com/vn/wp-content/uploads/2013/03/7.png)
 
 프로세스작업에 필요한 자원이 딱 하나씩만 있는 경우에는 자원 할당 그래프(Resource-Allocation-Graph)를 통해서 안전성을 검사할 수 있다. 요청을 edge로 자원과 프로세스를 vertex로 구성한 다음 순환이 발생하는 경우 안전하지 않다는 것을 알 수 있다. 하지만 관리자가 제공할 수 있는 자원의 개수가 여러개가 되면 문제는 좀더 복잡해 진다. 
 
