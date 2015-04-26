@@ -12,4 +12,4 @@ Non-Blocking 알고리즘에는 등급이 있다. 가장 이상적인 것은 전
 
 ### Lock-Free 알고리즘의 구조
 
-자꾸 Lock-Free거리는데 실제로 Lock-Free를 어떻게 구현하는 것인가?
+자꾸 Lock-Free거리는데 실제로 Lock-Free를 어떻게 구현하는 것인가? 결론부터 말하자면 Atomic 연산을 통해 Lock-Free를 구현한다. 시스템에서 원자성을 보장하는 연산을 atomic 연산이라고 한다. 
