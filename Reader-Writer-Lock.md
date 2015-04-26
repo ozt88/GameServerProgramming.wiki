@@ -28,4 +28,12 @@ int pthread_rwlock_wrlock(pthread_rwlock_t* lock);
 
 //unlock
 int pthread_rwlock_unlock(pthread_rwlock_t* lock);
+
+//try-version read-lock
+int pthread_rwlock_tryrdlock(pthread_rwlock_t* lock);
+
+//try-version write-lock
+int pthread_rwlock_trywrlock(pthread_rwlock_t* lock);
 ```
+
+try-version은 lock 시도하여 성공 실패에 따라서 반환값을 달리하는 non-blocking 형태의 RW lock 수행방법
