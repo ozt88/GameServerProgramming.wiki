@@ -16,20 +16,39 @@ Non-Blocking 알고리즘에는 등급이 있다. 가장 이상적인 것은 전
 
 여러 atomic 연산이 있는데 그중에 Lock free에 가져다 쓰기 가장 좋은 것이 CAS(Compare-and-set/swap, windows에서 비슷한 함수는 InterlockedCompareExchange)이다. 지금 쓰려고 하는 대상이 현재 쓰레드의 맥락에서 일관적이면, 변경을 가하고 그렇지 않으면 fail로 떠서 대기하지 않고 바뀐 상태로 쓰레드의 로컬정보를 갱신한뒤 다른 작업을 진행하는 것이다. Non-blocking I/O와 유사하게 체크해서 성공하면 계획대로 작업을 수행하고, 실패하면 다른작업을하다가 다시 체크를 하는 구조를 갖게된다.
 
-Stack자료구조에서 Push하는 예제코드를 보면 쉽게 이해할 수 있다.
+Stack자료구조에서 Pop하는 예제코드를 보면 쉽게 이해할 수 있다.
 ```c++
-void Push(Node* pNewNode)
+void Pop()
 {
    do{
       //이번 try의 top를 체크한다.
-      Node* t = pTopNode;    
-      //일단 새로 넣을놈의 next를 이번 try의 top으로 놓고
-      pNewNode->pNext = t;   
-   //내가 아는 top이 지금도 탑이면 pNewNode를 넣는다. atomic이라는게 중요!
-   }while( !CAS(&pTopNode, t, pNewNode) ); //실패하면 다음번 try
+      Node* top = mTopNode;    
+      //다음 top이 될 노드를 체크한다.
+      Node* newTop = mTopNode->pNext;
+   //내가 아는 top이 지금도 탑이면 pTopNode를 next로 교체한다.
+   }while( !CAS(&mTopNode, top, newNode) ); //실패하면 다음번 try
 }
 ```
 
 ### ABA 문제
 
 사실 위 예제는 사용할 수 있는 코드가 아니다. ABA라고 불리는 문제때문이다. 
+
+![](http://cfile30.uf.tistory.com/image/260FEC4F553F31FD24D54A)
+
+위 그림이 문제가 발생하는 지점을 설명하고 있다. 기존의 TopNode는 A이다. Pop을 하려는 쓰레드 1은 top을 A로 저장하고 next를 B로 저장할 거다. 그런데 중간에 다른 쓰레드 2가 끼어들어서 A랑 B둘다 Pop해 버렸다. 일반적인 상황이면 CAS체크에서 Fail이 뜨겟지만 멀티쓰레드의 세계는 오묘하다. 우리가 메모리풀또는 오브젝트풀을 사용한다면 A가 쓰던 메모리 공간을 그대로 재사용할 수 있는 상황이 충분히 있다. 그래서 쓰레드 3이 중간에 또 끼어들어서 원래 A의 주소 그대로 Push를 해버렸다. 그리고나서 쓰레드 1이 CAS체크를 하면 Fail이 뜨지를 않는다! 그럼 이미 Pop해서 FreeList에 있는 B가 어이없이 스택의 Top이 되는 괴현상이 발생한다.
+이것이 바로 ABA문제다. 
+
+해결 방법은 다양할 것으로 예상되나, 내가 찾은 솔루션은 pop count를 포함한 double check CAS를 사용한다.
+```c++
+// http://15418.courses.cs.cmu.edu/spring2013/article/46참조
+void Pop() {
+  do{
+    Node* top = mTopNode;
+    int pop_count = mPopCount;
+    Node* new_top = top->next;   
+  //top과 popCount를 더블 쳌!
+  }while( !double_compare_and_swap(&s->top, top, new_top, 
+                                   &s->pop_count, pop_count, pop_count + 1) );
+}
+```
