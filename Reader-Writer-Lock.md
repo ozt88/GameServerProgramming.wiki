@@ -37,3 +37,86 @@ int pthread_rwlock_trywrlock(pthread_rwlock_t* lock);
 ```
 
 try-version은 lock 시도하여 성공 실패에 따라서 반환값을 달리하는 non-blocking 형태의 RW lock 수행방법
+
+### 직접 RW lock 구현하기
+
+windows에서 pthread_rwlock을 지원하지 않으니 직접 만들어 써야한다. 그렇게 어렵지 않으니 아래 예제 코드를 따라가면서 같이 만들어 써보자.
+
+```c++
+//RWLock.h
+class RWLock
+{
+public:
+   RWLock();
+   ~RWLock();
+
+   RWLock(const RWLock& rhs) = delete;
+   RWLock& operator=(const RWLock& rhs) = delete;
+
+   /// exclusive mode
+   void EnterWriteLock();
+   void LeaveWriteLock();
+
+   /// shared mode
+   void EnterReadLock();
+   void LeaveReadLock();
+
+   long GetLockFlag() const { return mLockFlag;  }
+private:
+   enum LockFlag
+   {
+      LF_WRITE_MASK	= 0x7FF00000,
+      LF_WRITE_FLAG	= 0x00100000,
+      LF_READ_MASK	= 0x000FFFFF ///< 하위 20비트를 readlock을 위한 플래그로 사용한다.
+   };
+   volatile long mLockFlag;
+};
+
+
+//RWLock.cpp
+
+void RWLock::EnterWriteLock()
+{
+   while (true)
+   {
+      /// 다른놈이 writelock 풀어줄때까지 기다린다.
+      while (mLockFlag & LF_WRITE_MASK)
+         YieldProcessor();
+      if ((InterlockedAdd(&mLockFlag, LF_WRITE_FLAG) & LF_WRITE_MASK) == LF_WRITE_FLAG)
+      {
+         /// 다른놈이 readlock 풀어줄때까지 기다린다.
+         while (mLockFlag & LF_READ_MASK)
+            YieldProcessor();
+         
+         return;
+      }
+      InterlockedAdd(&mLockFlag, -LF_WRITE_FLAG);
+   }
+}
+
+void RWLock::LeaveWriteLock()
+{
+   InterlockedAdd(&mLockFlag, -LF_WRITE_FLAG);
+}
+
+void FastSpinlock::EnterReadLock()
+{
+   while (true)
+   {
+      /// 다른놈이 writelock 풀어줄때까지 기다린다.
+      while (mLockFlag & LF_WRITE_MASK)
+         YieldProcessor();
+
+      //WRITE LOCK 체크
+      if((InterlockedIncrement(&mLockFlag) & LF_WRITE_MASK) == 0)
+         return;
+      else
+         InterlockedDecrement(&mLockFlag);
+   }
+}
+
+void FastSpinlock::LeaveReadLock()
+{
+   InterlockedDecrement(&mLockFlag);
+}
+```
