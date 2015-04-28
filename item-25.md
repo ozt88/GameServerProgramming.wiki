@@ -1,4 +1,4 @@
-# rValue Reference에는 std::Move / universial Reference에는 std::forward
+# std::Move / std::forward 를 적재적소에 사용하자.
 
 item 23,24에서 이야기한 것처럼, std::move는 인자를 무조건적으로 rvalue reference로 캐스팅하고, std::forward는 인자가 rvalue인지 체크해서 조건부로 rvalue reference로 변경한다. 여기서 주의해야할 사항이 있다. universial Reference에는 std::move를 사용해선 안되고, rvalue reference에는 std::forward를 사용해선 안된다. 전자는 정말 위험하다.
 
