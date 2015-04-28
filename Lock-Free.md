@@ -12,7 +12,9 @@ Non-Blocking 알고리즘에는 등급이 있다. 가장 이상적인 것은 전
 
 ### Lock-Free 알고리즘의 구조
 
-자꾸 Lock-Free거리는데 실제로 Lock-Free를 어떻게 구현하는 것인가? 결론부터 말하자면 Atomic 연산을 통해 Lock-Free를 구현한다. 시스템에서(하드웨어 수준에서) 원자성을 보장하는 연산을 atomic 연산이라고 한다. Windows에서 Atomic연산들은 보통 Interlocked**로 제공된다. 여러 atomic 연산이 있는데 그중에 Lock free에 가져다 쓰기 가장 좋은 것이 CAS(Compare-and-set/swap, windows에서 비슷한 함수는 InterlockedCompareExchange)이다. 지금 쓰려고 하는 대상이 현재 쓰레드의 맥락에서 일관적이면, 변경을 가하고 그렇지 않으면 fail로 떠서 대기하지 않고 바뀐 상태로 쓰레드의 로컬정보를 갱신한뒤 다른 작업을 진행하는 것이다. Non-blocking I/O와 유사하게 체크해서 성공하면 계획대로 작업을 수행하고, 실패하면 다른작업을하다가 다시 체크를 하는 구조를 갖게된다.
+자꾸 Lock-Free거리는데 실제로 Lock-Free를 어떻게 구현하는 것인가? 결론부터 말하자면 Atomic 연산을 통해 Lock-Free를 구현한다. 시스템에서(하드웨어 수준에서) 원자성을 보장하는 연산을 atomic 연산이라고 한다. Windows에서 Atomic연산들은 보통 Interlocked**로 제공된다. atomic 연산은 실행이 한번에 완료되는 것을 보장하므로, 쓰레드 동기화 문제에서 쉽게 벗어날 수 있다. 
+
+여러 atomic 연산이 있는데 그중에 Lock free에 가져다 쓰기 가장 좋은 것이 CAS(Compare-and-set/swap, windows에서 비슷한 함수는 InterlockedCompareExchange)이다. 지금 쓰려고 하는 대상이 현재 쓰레드의 맥락에서 일관적이면, 변경을 가하고 그렇지 않으면 fail로 떠서 대기하지 않고 바뀐 상태로 쓰레드의 로컬정보를 갱신한뒤 다른 작업을 진행하는 것이다. Non-blocking I/O와 유사하게 체크해서 성공하면 계획대로 작업을 수행하고, 실패하면 다른작업을하다가 다시 체크를 하는 구조를 갖게된다.
 
 Stack자료구조에서 Push하는 예제코드(http://www.gamedevforever.com/83펌)를 보면 쉽게 이해할 수 있다.
 ```c++
