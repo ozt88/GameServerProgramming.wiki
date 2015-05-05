@@ -93,12 +93,7 @@ template<typename T>
 void logAndAdd(T&& name)
 {
     logAndAddImpl(std::forward<T>(name),
-                  std::is_integral<typename std::remove_reference<T>::type>());
-//c++14
-/*
-    logAndAddImpl(std::forward<T>(name),
                   std::is_integral< std::remove_reference_t<T> >());
-*/
 }
 ```
 
