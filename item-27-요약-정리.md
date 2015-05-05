@@ -45,7 +45,7 @@ NULL 넣으면 어떻게 하지? 라고 생각하신분은 item 8의 nullptr을 
 
 const T& 이건 값에의한 전달이건 모두다 perfect forwarding을 사용할 수 없다. 
 어떻게든 universial reference를 써서 성능을 향상시키고 싶다면 item 26에서 말한
-문제들을 회피해야한다. 하나씩 파훼해보자.
+문제들을 회피해야한다. Tag Dispatch는 그런 욕망을 충족시켜줄 좋은 방법이 될 것이다.
 
 오버로딩 함수는 호출하는 시점에 어떤 것을 선택할지 결정된다. universial reference는
 모든 인자들을 받아서 사용할 수 있기 때문에 다른 함수의 오버로딩까지 받아버리는 문제가 발생한다.
