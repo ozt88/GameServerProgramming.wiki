@@ -135,3 +135,10 @@ void logAndAddImpl(int idx, std::true_type)
 }
 ```
 
+들어온 인자값이 int라는 것만 알면 이제 nameFromIdx 함수를 통해서 실제 이름을 가져와서 logAndAdd에 집어 넣어주면 된다.
+이런 형태의 구현에서 std::true_type과 std::false_type이 우리가 원하는 실행 분기를 나누는 tag의 역할을 한다. 
+이 tag는 컴파일 타임에서 타입 추론에만 사용되고 런타임에서 사용하는 인자가 아니므로 이름을 붙일 필요가 없다. 이름을 안써주면 컴파일러가 런타임에 사용하지 않는 인자임을 알고 최적화를 시켜준다고 한다. 
+새로운 대안함수 logAndAdd는 전달된 인자의 타입을 추론하여 적절한 tag로 변화시킨후 필요한 오버로딩 함수로 dispatch해주고 있다. 따라서 이런 형태의 구조를 Tag Dispatch라는 이름으로 부른다. 이건 TMP에서 매우 자주 사용되는 형태의 구현방식이다. c++ 라이브러리들의 코드를 보면 자주 만나게 될 것이다.
+
+중요한 것은 어떻게 동작하느냐 보다 어떻게 universial reference를 쓰면서도 item 26에서 발생한 문제들을 회피하는지이다. dispatching 함수 logAndAdd는 universial reference를 인자로 받는다. 그리고 tag에 따라 나뉘어진 overloading 실행함수 lodAndAddImpl을 호출한다. tag값(타입)은 들어온 인자의 타입에 따라서 적절히 결정되고, 그 결과 우리는 tag에 맞게 원하는 실행 함수를 호출할 수 있다. 이러한 일련의 과정을 통해 universial reference를 사용하면서도 들어온 인자의 타입에 따라 원하는 함수를 호출 할 수 있게 된다. 
+
