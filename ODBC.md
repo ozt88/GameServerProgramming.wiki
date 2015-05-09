@@ -93,9 +93,29 @@ SQLFreeHandle( SQL_HANDLE_DBC, hDBC );          // STEP 4
 SQLFreeHandle( SQL_HANDLE_ENV, hENV );
 ```
 
-# ADO
+# DB와 연동하는 다른 대안들
 
-ADO(ActiveX Data Object)는 ODBC에 접근하기 위해 마이크로소프트에서 표준으로 제작된 컴포넌트 오브젝트 모델 객체/API들의 
+### ADO (ActiveX Data Object)
+
+ADO는 ODBC에 접근하기 위해 마이크로소프트에서 표준으로 제작된 컴포넌트 오브젝트 모델 객체/API들의 
 집합을 말한다. 프로그래밍 언어와 ODBC사이에 원활한 접근을 위해 만들어진 객체 지향형 인터페이스라고 생각하면 될듯. 사용자는 SQL또는 ODBC 접근 방식을 잘 몰라도 좀 더 간단하게 DB에 요청을 날릴 수 있다. 
 
-### 
+ADO 객체들은 Connection 객체, Recordset 객체, Command객체로 구성된다. 
+* Connection 객체 : DB에 연결하기 위해서 사용되는 것처럼 보이지만, 실상은 여러 요청을 날릴 수도 있다. Insert, Update, Delete, Select가 가능하다. 
+* Command 객체 : ADO 중급 수준이상부터 사용된다고 한다. SP사용에 편리한 parameter 속성을 사용할 수 있으며, 명령에 timer를 적용하여 잠시 대기시키는 명령등, 고급 옵션들이 추가된다.
+* Recordset 객체 : 요청한 명령의 결과(record)를 받아서 읽을 수 있도록 도와주는 객체이다. record pointer 개념을 도입하여 간편하게 결과 record들을 읽어 올 수 있다.
+
+### ORM (Object-Relation Mapping)
+
+이름 그대로 OOP의 객체와 DB의 relation을 매핑해주는 역할을 한다. DB의 entity들은 테이블(relation)형식으로 구성된다. OOP의 객체들은 데이터 멤버 또는 또다른 멤버 객체를 들고 있는 형식으로 구성된다. OOP에서 DB를 연동할때 이 차이점은 불편하게 다가올 수 있다. ORM은 그 간격을 메꿔주는 Layer역할을 한다. 우리는 ORM을 사용하여 OOP의 룰 아래에서 형식이 다른 DB의 relation을 mapping한 객체를 받아 사용할 수 있다. 
+
+매핑하는 방식은 크게 one-to-one/ subset/ superset mapping으로 분류할 수 있다. 
+* one-to-one mapping : 테이블의 한 row를 하나의 객체 instance로 매핑시켜준다.
+* subset mapping : 하나의 테이블을 여러개의 class로 분류하여 매핑시켜준다. (ex: Person테이블을 각 속성에 따라 나누어 Employee와 Customer로 나누어 매핑)
+* superset mapping : 여러개의 테이블을 하나의 class로 묶어서 매핑시켜준다. (ex: Person테이블과 PersonInfo 테이블을 합성하여 Person객체로 통합하여 매핑)
+
+
+
+
+
+
