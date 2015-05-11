@@ -46,7 +46,7 @@ SQLRETURN SQLDriverConnect(
 ### DB 명령어 실행하기
 
 1. 생성된 명령문 핸들에 받을 데이터 형식(속성, 값 저장 변수 등)을 바인딩한다.  
-* 명령어 핸들 바인딩
+  * 명령어 핸들 바인딩
 ```c++
 SQLRETURN SQLBindParameter(
       SQLHSTMT        StatementHandle,  //명령문 핸들
@@ -64,7 +64,7 @@ SQLRETURN SQLBindParameter(
 
 2. 바인딩한 명령어 핸들로 명령어를 실행하고 값을 받아온다.
 
-* 리턴 핸들 바인딩
+  * 리턴 핸들 바인딩
 
 ```c++
 SQLRETURN SQLBindCol(
@@ -77,7 +77,7 @@ SQLRETURN SQLBindCol(
 ); 
 ```
 
-* 쿼리 실행
+  * 쿼리 실행
 
 ```c++
 SQLRETURN SQLExecDirect(
@@ -87,7 +87,7 @@ SQLRETURN SQLExecDirect(
 ); 
 ```
 
-* 쿼리 결과 값 받기
+  * 쿼리 결과 값 받기
 ```c++
 SQLRETURN SQLFetch(
         SQLHSTMT        StatementHandle         // SQL 명령문 핸들
