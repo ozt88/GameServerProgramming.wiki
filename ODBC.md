@@ -46,9 +46,26 @@ SQLRETURN SQLDriverConnect(
 ### DB 명령어 실행하기
 
 1. 생성된 명령문 핸들에 받을 데이터 형식(속성, 값 저장 변수 등)을 바인딩한다.
-2. 바인딩한 명령어 핸들로 명령어를 실행하고 값을 받아온다.
 
 * 명령어 핸들 바인딩
+```c++
+SQLRETURN SQLBindParameter(
+      SQLHSTMT        StatementHandle,  //명령문 핸들
+      SQLUSMALLINT    ParameterNumber,  //매개변수 마커 번호
+      SQLSMALLINT     InputOutputType,  //매개변수 입력 타입
+      SQLSMALLINT     ValueType,        //매개변수 C 타입
+      SQLSMALLINT     ParameterType,    //매개변수 SQL 타입
+      SQLULEN         ColumnSize,       //매개변수의 정밀도
+      SQLSMALLINT     DecimalDigits,    //자릿수 표현
+      SQLPOINTER      ParameterValuePtr,//매개변수로 넘길(받을) 데이터 포인터
+      SQLLEN          BufferLength,     //사용되지 않음
+      SQLLEN *        StrLen_or_IndPtr  //데이터의 길이
+);
+```
+
+2. 바인딩한 명령어 핸들로 명령어를 실행하고 값을 받아온다.
+
+* 리턴 핸들 바인딩
 
 ```c++
 SQLRETURN SQLBindCol(
@@ -113,7 +130,6 @@ ADO 객체들은 Connection 객체, Recordset 객체, Command객체로 구성된
 * one-to-one mapping : 테이블의 한 row를 하나의 객체 instance로 매핑시켜준다.
 * subset mapping : 하나의 테이블을 여러개의 class로 분류하여 매핑시켜준다. (ex: Person테이블을 각 속성에 따라 나누어 Employee와 Customer로 나누어 매핑)
 * superset mapping : 여러개의 테이블을 하나의 class로 묶어서 매핑시켜준다. (ex: Person테이블과 PersonInfo 테이블을 합성하여 Person객체로 통합하여 매핑)
-
 
 
 
