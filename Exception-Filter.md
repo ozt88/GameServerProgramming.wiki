@@ -230,17 +230,7 @@ for(ULONG Frame = 0; ; Frame++)
 	    );
 	    >
 	    if( !result ) break;
-	    >
-	    // stack PC 주소로 심볼 받아오기
-	    result = SymFromAddr( 
-		    process, 
-		    (DWORD64)stackFrame.AddrPC.Offset, 
-		    &displacement, 
-		    symbol 
-	    );
-	    > 
-	    if( !result ) break;
-	    >
+            >
 	    // 결과를 UserStream에 저장한다.
  }
  >
